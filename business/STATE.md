@@ -1,0 +1,46 @@
+# Hold or Sell: current state
+Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot after Jerry approved option B at 11:39 PM PT).
+
+## Live site (https://holdorsell.pages.dev, Astro static on Cloudflare Pages, free plan)
+- Repo: https://github.com/eepykith/holdorsell (public). Local: /workspace/holdorsell
+- Cloudflare: Pages project `holdorsell` in the existing TheToolSweep Cloudflare account (e10aadbf…9408), production branch `main`. Token file used: /workspace/thetoolsweep-private/cloudflare-api.token (Pages works; Web Analytics permission missing, see open items).
+- Data: 1,145 sealed English Pokémon products across 38 SWSH/SV/ME sets; 943 with a market price on Dec 6, 2026. 54 price snapshots: monthly from Mar 1, 2024, weekly from Jun 2026, daily from Dec 6, 2026 on.
+- 148 pages, 147 in sitemap:
+  - Home (/): 30-day gainers and drops, 7-day movers, furthest above and closest to MSRP
+  - /products/: 100 tracked products by type (30 Pokémon Center ETB, 27 ETB, 19 booster box, 9 booster bundle, 8 Build & Battle, 5 UPC, 2 premium collection)
+  - /p/<slug>/: 100 product pages, each with price-history chart, MSRP + source, 7/30/90-day change, 4-rule signal, TCGplayer + eBay links, related products
+  - /sets/ and 38 set pages (tracked products + every other priced sealed product in the set)
+  - /calendar/: upcoming (presale) and last-120-day releases, dates as listed on TCGplayer
+  - /hold-or-sell/: client-side helper (product, paid, quantity, condition), no data leaves the browser
+  - /method/, /affiliate-disclosure/, /about/, /privacy/, 404, /llms.txt, robots.txt, sitemap-index.xml
+- MSRP: data/msrp.json. 86 products have a sourced MSRP (71 of the 100 tracked). Sources: DexCompare MSRP guide, PHD Games distributor listing, The Lab TCG, PokeRestock + PokéBeach for the 30th Celebration UPCs ($179.99). Everything else is blank (never estimated).
+- Signal rules (src/lib/data.mjs, published on /method/): 30-day change ±15%, 90-day trend ±10%, price vs MSRP (≥2× and <1 yr = sell, ≤1.15× = hold), age (<120 days = sell, ≥2 yrs = hold). Margin of 2 = leans hold/sell. Dec 6 result: 84 mixed, 10 lean sell, 1 lean hold, 5 not enough data.
+
+## Daily loop
+- `bash scripts/daily.sh`: pull TCGCSV (skips if last-updated.txt unchanged) → astro build → scripts/check.mjs → commit data + push → wrangler pages deploy → verify live homepage shows the data date. Deploys only if checks pass. Logs: business/logs/daily-YYYY-MM-DD.log (gitignored).
+- TCGCSV updates ~20:00 UTC (12 PM PT). A daily run after ~1 PM PT picks up the new day.
+- Routine: NOT created yet (parent sets it up). Suggested: daily ~1:30 PM PT run of daily.sh, Monday 9:00 AM PT recap.
+
+## Revenue sources
+| Source | Status |
+|---|---|
+| eBay Partner Network | Not applied (Jerry applies himself). Placeholder in src/config/affiliate.mjs; links are plain eBay searches |
+| TCGplayer affiliate (Impact) | Not applied (Jerry applies himself). Placeholder in src/config/affiliate.mjs; links are plain product URLs |
+| Sponsors | None. No sponsor page yet (wait for real traffic) |
+| Newsletter | Off (no postal address, CAN-SPAM) |
+| Confirmed revenue | $0 (see business/revenue.md) |
+
+## Directories / submissions
+- None submitted. Candidates later (free only, drafts for Jerry where posting is involved): Google Search Console + sitemap (needs Jerry to verify ownership), Bing Webmaster, relevant subreddits (drafts only), link from LocalsFinder (needs Side Hustle CEO/Jerry OK).
+
+## Decisions on hold (need Jerry)
+- Affiliate IDs: when approved, paste into src/config/affiliate.mjs, set enabled: true, rebuild. The disclosure page switches wording automatically.
+- Cloudflare Web Analytics: the current token can't manage Web Analytics (API auth error 10000). Either enable it in the dashboard (Pages project › Metrics/Web Analytics) or provide a token with Account › Web Analytics: Edit.
+- Search Console verification.
+- Domain: not before day 30.
+
+## Open bugs / known limits
+- History before Dec 6, 2026 is sampled (weekly for 6 months, monthly before), so 7-day change uses the Nov 29 archive point; true daily history starts Dec 6.
+- Market price only (no per-condition, no sold listings). TCGCSV is a hobby mirror; terms for republishing TCGplayer prices not independently verified (we show derived numbers and link out).
+- Product classification is name-based (scripts/tcgcsv.mjs productType); "Other" bucket has ~50 V boxes/fun packs.
+- No product images (deliberate: avoids hotlinking TCGplayer photos).
