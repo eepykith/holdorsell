@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductTable from '../../components/ProductTable.astro';
+import { SETS, TRACKED_IDS, SITE, fmtDate, DATA_DATE } from '../../lib/data.mjs';
+export function getStaticPaths() { return SETS.filter((s) => s.products.some((p) => p.cur != null)).map((s) => ({ params: { slug: s.slug }, props: { s } })); }
+const { s } = Astro.props;
+const priced = s.products.filter((p) => p.cur != null);
+const tracked = priced.filter((p) => TRACKED_IDS.has(p.id)).sort((a, b) => b.cur - a.cur);
+const rest = priced.filter((p) => !TRACKED_IDS.has(p.id)).sort((a, b) => b.cur - a.cur);
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: 'Sets', item: `${SITE.url}/sets/` },
+  { '@type': 'ListItem', position: 2, name: s.name, item: `${SITE.url}/sets/${s.slug}/` }] }];
+---
+<Base title={`${s.name} sealed prices: ETB, booster box and more`} description={`Market prices for ${priced.length} sealed ${s.name} products, with MSRP where known. Data as of ${fmtDate(DATA_DATE)}.`} jsonld={jsonld}>
+  <p class="crumbs"><a href="/sets/">Sets</a></p>
+  <h1>{s.name}</h1>
+  <p class="lede">Released {fmtDate(s.released)} · {priced.length} sealed products priced on {fmtDate(DATA_DATE)}</p>
+  {tracked.length > 0 && (<><h2>Tracked products</h2><ProductTable rows={tracked} show={['cur', 'msrp', 'ratio', 'ch30', 'verdict']} /></>)}
+  {rest.length > 0 && (<><h2>Other sealed products in this set</h2><p class="small muted">Price only; these don't have full pages or signals yet.</p><ProductTable rows={rest} show={['cur', 'ch30']} /></>)}
+</Base>

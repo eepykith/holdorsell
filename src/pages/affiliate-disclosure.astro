@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { anyAffiliateActive } from '../config/affiliate.mjs';
+const active = anyAffiliateActive();
+---
+<Base title="Affiliate disclosure" description="How Hold or Sell makes money and how outbound links to TCGplayer and eBay work.">
+  <h1>Affiliate disclosure</h1>
+  {active ? (
+    <p>Some links to TCGplayer and eBay are affiliate links. If you buy after clicking one, we may earn a commission at no extra cost to you. Links are marked <code>rel="sponsored"</code>. Commissions never change the prices, the MSRP data or the signals, which are computed by the same published rules for every product.</p>
+  ) : (
+    <p><strong>Right now, no links on this site are affiliate links.</strong> Links to TCGplayer and eBay are plain links and we earn nothing from them.</p>
+  )}
+  <p>We may join the eBay Partner Network and TCGplayer's affiliate program later. If we do, this page will say so first, the links will be marked <code>rel="sponsored"</code>, and the signals will stay rule-based and identical for every product.</p>
+  <p>We do not accept payment for placement in movers, rankings or signals. Any future sponsor would be labeled as a sponsor.</p>
+</Base>

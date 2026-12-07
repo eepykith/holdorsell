@@ -1,0 +1,27 @@
+{
+  "name": "holdorsell",
+  "version": "1.0.0",
+  "description": "Hold or Sell: sealed Pokémon TCG prices vs MSRP",
+  "scripts": {
+    "pull": "node scripts/pull.mjs",
+    "backfill": "node scripts/backfill.mjs",
+    "build": "astro build",
+    "check": "node scripts/check.mjs",
+    "dev": "astro dev",
+    "daily": "bash scripts/daily.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^5.18.2"
+  },
+  "devDependencies": {
+    "7zip-bin": "^5.2.0",
+    "linkinator": "^8.1.0",
+    "wrangler": "^4.171.0"
+  },
+  "private": true
+}

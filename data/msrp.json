@@ -1,0 +1,119 @@
+{
+  "note": "US list prices (MSRP). Only filled where a source below states it. Blank means unknown; we never guess. MSRP is a list price, not what stores charge.",
+  "sources": {
+    "dexcompare": {
+      "title": "DexCompare: Pokémon TCG MSRP, US list prices for sealed product (as of Sep 2026)",
+      "url": "https://dexcompare.io/us/guides/pokemon-tcg-msrp"
+    },
+    "phdgames": {
+      "title": "PHD Games distributor listing: Mega Evolution ETB $49.99, Booster Bundle $26.94",
+      "url": "https://www.phdgames.com/2025/07/11/pokemon-tcg-mega-evolution/"
+    },
+    "thelab": {
+      "title": "The Lab TCG: sealed prices vs MSRP (newest sets)",
+      "url": "https://thelabtcg.com/sealed"
+    },
+    "pokerestock_upc": {
+      "title": "PokeRestock: 30th Celebration UPC launched Nov 6 at a $179.99 MSRP",
+      "url": "https://pokerestockapp.com/pokemon/news/30th-celebration-upc-prices-where-to-buy/"
+    },
+    "pokebeach_upc": {
+      "title": "PokéBeach: Pokémon Center UPC Day + Night bundle $359.98 MSRP ($179.99 each)",
+      "url": "https://www.pokebeach.com/2026/12/pokemon-center-sending-out-invitations-to-purchase-30th-celebration-ultra-premium-collections"
+    }
+  },
+  "typeRules": [
+    {
+      "sets": "^ME\\d\\d:",
+      "type": "Booster Pack",
+      "msrp": 4.49,
+      "source": "dexcompare"
+    },
+    {
+      "sets": "^ME\\d\\d:",
+      "type": "Sleeved Booster Pack",
+      "msrp": 4.49,
+      "source": "dexcompare"
+    },
+    {
+      "sets": "^ME\\d\\d:",
+      "type": "Booster Box",
+      "msrp": 161.64,
+      "source": "dexcompare"
+    },
+    {
+      "sets": "^ME\\d\\d:",
+      "type": "Booster Bundle",
+      "msrp": 26.94,
+      "source": "phdgames"
+    },
+    {
+      "sets": "^ME\\d\\d:",
+      "type": "Elite Trainer Box",
+      "msrp": 49.99,
+      "source": "phdgames"
+    },
+    {
+      "sets": "^ME\\d\\d:",
+      "type": "Pokémon Center ETB",
+      "msrp": 59.99,
+      "source": "dexcompare"
+    },
+    {
+      "sets": "^ME\\d\\d:",
+      "type": "Build & Battle Box",
+      "msrp": 29.99,
+      "source": "dexcompare"
+    },
+    {
+      "sets": "^SV\\d\\d:",
+      "type": "Elite Trainer Box",
+      "msrp": 49.99,
+      "source": "dexcompare"
+    },
+    {
+      "sets": "^SV\\d\\d:",
+      "type": "Pokémon Center ETB",
+      "msrp": 59.99,
+      "source": "dexcompare"
+    },
+    {
+      "sets": "^ME: (30th Celebration|Ascended Heroes)$",
+      "type": "Elite Trainer Box",
+      "msrp": 49.99,
+      "source": "thelab"
+    },
+    {
+      "sets": "^ME: (30th Celebration|Ascended Heroes)$",
+      "type": "Pokémon Center ETB",
+      "msrp": 59.99,
+      "source": "thelab"
+    },
+    {
+      "sets": "^ME: (30th Celebration|Ascended Heroes)$",
+      "type": "Booster Bundle",
+      "msrp": 26.94,
+      "source": "thelab"
+    },
+    {
+      "sets": "^ME: Ascended Heroes$",
+      "type": "Booster Pack",
+      "msrp": 4.49,
+      "source": "thelab"
+    }
+  ],
+  "products": {
+    "704190": {
+      "msrp": 179.99,
+      "source": "pokerestock_upc",
+      "also": "pokebeach_upc"
+    },
+    "704191": {
+      "msrp": 179.99,
+      "source": "pokerestock_upc",
+      "also": "pokebeach_upc"
+    }
+  },
+  "excludeFromTypeRules": "Names containing 'Case', 'Costco', 'Display', 'Half', 'Enhanced', '[Set of' or 'Bundle of' never get a type-rule MSRP.",
+  "excludePattern": "Case|Costco|Display|Half|Enhanced|\\[Set of|Bundle of"
+}

@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { ALL, DATA_DATE, TRACKED_IDS, fmtDate, money } from '../lib/data.mjs';
+import { tcgplayerLink, linkRel } from '../config/affiliate.mjs';
+const now = Date.parse(DATA_DATE + 'T00:00:00Z');
+const items = ALL.filter((p) => p.productReleased && !/Case|\[Set of/.test(p.name) && Date.parse(p.productReleased + 'T00:00:00Z') >= now - 120 * 864e5)
+  .sort((a, b) => a.productReleased.localeCompare(b.productReleased) || a.name.localeCompare(b.name));
+const upcoming = items.filter((p) => p.productReleased > DATA_DATE);
+const recent = items.filter((p) => p.productReleased <= DATA_DATE).reverse();
+const byMonth = (list) => { const m = new Map(); for (const p of list) { const k = p.productReleased.slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(p); } return [...m]; };
+const monthName = (k) => new Date(k + '-15T12:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Base title="Pokémon TCG sealed release calendar" description={`Upcoming and recent sealed Pokémon TCG releases with dates as listed on TCGplayer. Updated ${fmtDate(DATA_DATE)}.`}>
+  <h1>Release calendar</h1>
+  <p class="lede">Sealed English Pokémon TCG products, using the release dates listed on TCGplayer. Dates can move; check the official announcement before you plan around one.</p>
+  <h2>Upcoming ({upcoming.length})</h2>
+  {upcoming.length === 0 && <p class="muted">No upcoming sealed products are listed yet.</p>}
+  {byMonth(upcoming).map(([k, list]) => (<section class="card"><h3>{monthName(k)}</h3><ul>{list.map((p) => <li><strong>{fmtDate(p.productReleased)}</strong>: {TRACKED_IDS.has(p.id) ? <a href={`/p/${p.slug}/`}>{p.name}</a> : <a href={tcgplayerLink(p.url)} rel={linkRel()}>{p.name}</a>} <span class="small muted">({p.set}{p.presale ? ', presale' : ''}{p.cur ? `, ${money(p.cur)} today` : ''})</span></li>)}</ul></section>))}
+  <h2>Released in the last 120 days ({recent.length})</h2>
+  {byMonth(recent).map(([k, list]) => (<section class="card"><h3>{monthName(k)}</h3><ul>{list.map((p) => <li><strong>{fmtDate(p.productReleased)}</strong>: {TRACKED_IDS.has(p.id) ? <a href={`/p/${p.slug}/`}>{p.name}</a> : <a href={tcgplayerLink(p.url)} rel={linkRel()}>{p.name}</a>} <span class="small muted">({p.set}{p.cur ? `, ${money(p.cur)} today` : ''})</span></li>)}</ul></section>))}
+</Base>

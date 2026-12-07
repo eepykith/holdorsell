@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import Chart from '../../components/Chart.astro';
+import Verdict from '../../components/Verdict.astro';
+import ProductTable from '../../components/ProductTable.astro';
+import { TRACKED, SITE, money, signed, fmtDate, DATA_DATE } from '../../lib/data.mjs';
+import { tcgplayerLink, ebayLink, linkRel } from '../../config/affiliate.mjs';
+export function getStaticPaths() { return TRACKED.map((p) => ({ params: { slug: p.slug }, props: { p } })); }
+const { p } = Astro.props;
+const related = TRACKED.filter((x) => x.setSlug === p.setSlug && x.id !== p.id).slice(0, 8);
+const voteCls = { hold: 'b-hold', sell: 'b-sell', neutral: 'b-mixed', none: 'b-none' };
+const voteTxt = { hold: 'Hold', sell: 'Sell', neutral: 'Neutral', none: 'Skipped' };
+const url = `${SITE.url}/p/${p.slug}/`;
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'Dataset', name: `${p.name} price history`, description: `TCGplayer market price history for ${p.name} (sealed Pokémon TCG product), from TCGCSV.`, url, creator: { '@type': 'Organization', name: SITE.name }, isBasedOn: 'https://tcgcsv.com/', temporalCoverage: `${p.hist[0]?.d}/${p.hist[p.hist.length - 1]?.d}`, variableMeasured: 'Market price (USD)', license: 'https://holdorsell.pages.dev/method/' },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' },
+    { '@type': 'ListItem', position: 2, name: p.set, item: `${SITE.url}/sets/${p.setSlug}/` },
+    { '@type': 'ListItem', position: 3, name: p.name, item: url } ] },
+];
+const desc = `${p.name}: market price ${money(p.cur)}${p.msrp ? ` (${p.ratio.toFixed(2)}× its ${money(p.msrp)} MSRP)` : ''}, 30-day change ${signed(p.ch30)}. Signal: ${p.signals.verdict}. Data as of ${fmtDate(DATA_DATE)}.`;
+---
+<Base title={`${p.name} price: hold or sell?`} description={desc} jsonld={jsonld}>
+  <p class="crumbs"><a href="/">Home</a> › <a href={`/sets/${p.setSlug}/`}>{p.set}</a></p>
+  <h1>{p.name}</h1>
+  <p class="lede">{p.type} · {p.set} · released {fmtDate(p.released)}</p>
+  <div class="grid three stats">
+    <div class="card stat"><b>{money(p.cur)}</b><span>TCGplayer market price, {fmtDate(DATA_DATE)}</span></div>
+    <div class="card stat"><b>{money(p.msrp)}</b><span>{p.msrp ? <>MSRP (<a href={p.msrpSource.url} rel="nofollow noopener">source</a>)</> : 'MSRP unknown'}</span></div>
+    <div class="card stat"><b>{p.ratio ? p.ratio.toFixed(2) + '×' : '—'}</b><span>price vs MSRP</span></div>
+  </div>
+  <div class="grid three stats">
+    <div class="card stat"><b>{signed(p.ch7)}</b><span>7 days</span></div>
+    <div class="card stat"><b>{signed(p.ch30)}</b><span>30 days</span></div>
+    <div class="card stat"><b>{signed(p.ch90)}</b><span>90 days</span></div>
+  </div>
+  <h2>Price history</h2>
+  <Chart hist={p.hist} msrp={p.msrp} />
+  <h2>Signal: <Verdict v={p.signals.verdict} /></h2>
+  <div class="card">
+    <ul class="signals">
+      {p.signals.list.map((s) => <li><span class={`badge ${voteCls[s.vote]}`}>{voteTxt[s.vote]}</span> <strong>{s.label}.</strong> {s.why}</li>)}
+    </ul>
+    <p class="small muted">{p.signals.hold} hold vs {p.signals.sell} sell. "Leans hold" or "Leans sell" needs a margin of 2. These are mechanical rules, not a prediction and not financial advice. <a href="/method/">How the rules work</a>.</p>
+  </div>
+  <h2>Where to check prices</h2>
+  <p><a class="btn" href={tcgplayerLink(p.url)} rel={linkRel()}>See it on TCGplayer</a><a class="btn alt" href={ebayLink(p.name)} rel={linkRel()}>Search eBay (Buy It Now)</a></p>
+  <p class="small muted">Plain links today; see the <a href="/affiliate-disclosure/">affiliate disclosure</a>. Lowest listing on TCGplayer today: {money(p.low)}. Condition matters for sealed: dents, crushed corners or torn wrap usually sell below the market price shown here.</p>
+  {related.length > 0 && (<><h2>More from {p.set}</h2><ProductTable rows={related} show={['cur', 'ratio', 'ch30', 'verdict']} /></>)}
+</Base>

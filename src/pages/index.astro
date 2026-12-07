@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductTable from '../components/ProductTable.astro';
+import { TRACKED, PRICED, DATA_DATE, SNAPSHOT_COUNT, FIRST_SNAPSHOT, fmtDate, SITE } from '../lib/data.mjs';
+const pool = TRACKED.filter((p) => p.cur >= 20);
+const up30 = pool.filter((p) => p.ch30 != null).sort((a, b) => b.ch30 - a.ch30).slice(0, 8);
+const down30 = pool.filter((p) => p.ch30 != null).sort((a, b) => a.ch30 - b.ch30).slice(0, 8);
+const up7 = pool.filter((p) => p.ch7 != null).sort((a, b) => b.ch7 - a.ch7).slice(0, 5);
+const down7 = pool.filter((p) => p.ch7 != null).sort((a, b) => a.ch7 - b.ch7).slice(0, 5);
+const vs = TRACKED.filter((p) => p.ratio != null);
+const best = [...vs].sort((a, b) => b.ratio - a.ratio).slice(0, 8);
+const worst = [...vs].sort((a, b) => a.ratio - b.ratio).slice(0, 8);
+const counts = { hold: TRACKED.filter((p) => p.signals.verdict === 'Leans hold').length, sell: TRACKED.filter((p) => p.signals.verdict === 'Leans sell').length };
+---
+<Base title="Hold or Sell: sealed Pokémon TCG prices vs MSRP" description={`Daily TCGplayer market prices for ${TRACKED.length} sealed Pokémon TCG products, price vs MSRP, movers and a transparent hold-or-sell signal. Data as of ${fmtDate(DATA_DATE)}.`}>
+  <h1>Should you hold or sell that sealed Pokémon product?</h1>
+  <p class="lede">Market prices for sealed Pokémon TCG products (ETBs, booster boxes, bundles, UPCs), compared with MSRP, with a simple signal built from four published rules. Not financial advice.</p>
+  <div class="grid three stats">
+    <div class="card stat"><b>{TRACKED.length}</b><span>products with full pages</span></div>
+    <div class="card stat"><b>{PRICED.length.toLocaleString()}</b><span>sealed products priced today</span></div>
+    <div class="card stat"><b>{fmtDate(DATA_DATE)}</b><span>price data date ({SNAPSHOT_COUNT} snapshots since {fmtDate(FIRST_SNAPSHOT)})</span></div>
+  </div>
+  <p><a class="btn" href="/hold-or-sell/">Check a product you own</a><a class="btn alt" href="/products/">Browse all {TRACKED.length}</a></p>
+
+  <h2>Biggest 30-day gainers</h2>
+  <ProductTable rows={up30} show={['cur', 'ch30', 'ch90', 'verdict']} />
+  <h2>Biggest 30-day drops</h2>
+  <ProductTable rows={down30} show={['cur', 'ch30', 'ch90', 'verdict']} />
+  <div class="grid two">
+    <div><h2>This week: up</h2><ProductTable rows={up7} show={['cur', 'ch7']} /></div>
+    <div><h2>This week: down</h2><ProductTable rows={down7} show={['cur', 'ch7']} /></div>
+  </div>
+  <h2>Furthest above MSRP</h2>
+  <ProductTable rows={best} show={['cur', 'msrp', 'ratio', 'verdict']} />
+  <h2>Closest to (or below) MSRP</h2>
+  <ProductTable rows={worst} show={['cur', 'msrp', 'ratio', 'verdict']} />
+  <p class="small muted">Movers only count products at $20 or more. Right now {counts.hold} tracked products lean hold and {counts.sell} lean sell under <a href="/method/">our rules</a>. MSRP is shown only where a source gives it.</p>
+</Base>

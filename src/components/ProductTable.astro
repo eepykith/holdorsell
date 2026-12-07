@@ -1,0 +1,32 @@
+---
+import { money, signed, TRACKED_IDS } from '../lib/data.mjs';
+import { tcgplayerLink, linkRel } from '../config/affiliate.mjs';
+import Verdict from './Verdict.astro';
+const { rows, show = ['cur', 'msrp', 'ratio', 'ch30', 'verdict'] } = Astro.props;
+const cls = (v) => (v == null ? '' : v > 0 ? 'up' : v < 0 ? 'down' : '');
+---
+<div class="table-wrap"><table>
+  <thead><tr><th>Product</th>
+    {show.includes('cur') && <th class="num">Market</th>}
+    {show.includes('msrp') && <th class="num">MSRP</th>}
+    {show.includes('ratio') && <th class="num">vs MSRP</th>}
+    {show.includes('ch7') && <th class="num">7 days</th>}
+    {show.includes('ch30') && <th class="num">30 days</th>}
+    {show.includes('ch90') && <th class="num">90 days</th>}
+    {show.includes('verdict') && <th>Signal</th>}
+  </tr></thead>
+  <tbody>
+  {rows.map((p) => (
+    <tr>
+      <td>{TRACKED_IDS.has(p.id) ? <a href={`/p/${p.slug}/`}>{p.name}</a> : <>{p.name} <a class="small" href={tcgplayerLink(p.url)} rel={linkRel()}>TCGplayer</a></>}<div class="small muted">{p.type}</div></td>
+      {show.includes('cur') && <td class="num">{money(p.cur)}</td>}
+      {show.includes('msrp') && <td class="num">{money(p.msrp)}</td>}
+      {show.includes('ratio') && <td class="num">{p.ratio ? p.ratio.toFixed(2) + '×' : '—'}</td>}
+      {show.includes('ch7') && <td class={`num ${cls(p.ch7)}`}>{signed(p.ch7)}</td>}
+      {show.includes('ch30') && <td class={`num ${cls(p.ch30)}`}>{signed(p.ch30)}</td>}
+      {show.includes('ch90') && <td class={`num ${cls(p.ch90)}`}>{signed(p.ch90)}</td>}
+      {show.includes('verdict') && <td>{TRACKED_IDS.has(p.id) ? <Verdict v={p.signals.verdict} /> : <span class="small muted">not scored</span>}</td>}
+    </tr>
+  ))}
+  </tbody>
+</table></div>

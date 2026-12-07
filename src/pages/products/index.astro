@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductTable from '../../components/ProductTable.astro';
+import { TRACKED, DATA_DATE, fmtDate } from '../../lib/data.mjs';
+const byType = {};
+for (const p of TRACKED) (byType[p.type] ||= []).push(p);
+const order = ['Ultra-Premium Collection', 'Booster Box', 'Pokémon Center ETB', 'Elite Trainer Box', 'Booster Bundle', 'Build & Battle Box', 'Premium Collection'];
+const types = Object.keys(byType).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+---
+<Base title="All tracked sealed Pokémon products" description={`Market price, MSRP and hold-or-sell signal for ${TRACKED.length} sealed Pokémon TCG products, data as of ${fmtDate(DATA_DATE)}.`}>
+  <h1>All {TRACKED.length} tracked products</h1>
+  <p class="lede">Grouped by product type, newest first. Prices as of {fmtDate(DATA_DATE)}.</p>
+  <ul class="pill-list">{types.map((t) => <li><a href={`#${t.replace(/[^a-z]/gi, '')}`}>{t} ({byType[t].length})</a></li>)}</ul>
+  {types.map((t) => (<section id={t.replace(/[^a-z]/gi, '')}><h2>{t}</h2><ProductTable rows={byType[t]} show={['cur', 'msrp', 'ratio', 'ch30', 'verdict']} /></section>))}
+</Base>

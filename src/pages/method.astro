@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { MSRP_SOURCES, MSRP_RULES, DATA_DATE, FIRST_SNAPSHOT, SNAPSHOT_COUNT, TRACKED, PRICED, fmtDate, money } from '../lib/data.mjs';
+---
+<Base title="Method: where the prices come from and how the signal works" description="Data source, MSRP sources, the four hold-or-sell rules and their thresholds, and what the site does not know.">
+  <h1>Method</h1>
+  <h2>Prices</h2>
+  <p>Prices are TCGplayer <strong>market prices</strong> for English Pokémon TCG sealed products, taken from <a href="https://tcgcsv.com/" rel="nofollow noopener">TCGCSV</a>, a free daily mirror of TCGplayer's catalog and prices. We pull once a day after TCGCSV updates (about 12 PM Pacific), following its usage notes, and save each day's prices in our repository so the history keeps growing.</p>
+  <p>History before Dec 6, 2026 comes from the TCGCSV daily price archive, sampled weekly for the last six months and monthly back to March 2024. From Dec 6, 2026 on, there is one point per day. We have {SNAPSHOT_COUNT} snapshots from {fmtDate(FIRST_SNAPSHOT)} to {fmtDate(DATA_DATE)}, {PRICED.length.toLocaleString()} sealed products priced, and {TRACKED.length} with full pages.</p>
+  <p>Market price is TCGplayer's estimate from recent sales; it does not reflect condition, shipping, tax or seller fees. TCGCSV has no per-condition prices and no sold-listing data. A "sealed product" here is a product with no card number or rarity in TCGplayer's catalog, excluding code cards and jumbo cards.</p>
+  <h2>MSRP</h2>
+  <p>MSRP is the US list price. We fill it in only when a source states it, and leave it blank otherwise. We never estimate it.</p>
+  <ul>{Object.values(MSRP_SOURCES).map((s) => <li><a href={s.url} rel="nofollow noopener">{s.title}</a></li>)}</ul>
+  <div class="table-wrap"><table><thead><tr><th>Sets</th><th>Product type</th><th class="num">MSRP</th></tr></thead>
+    <tbody>{MSRP_RULES.map((r) => <tr><td><code>{r.sets.replace(/\\/g, '').replace(/[\^$]/g, '').replace('d d', '##')}</code></td><td>{r.type}</td><td class="num">{money(r.msrp)}</td></tr>)}</tbody></table></div>
+  <p class="small muted">Set patterns: "ME##" means numbered Mega Evolution expansions (ME01, ME02…), "SV##" numbered Scarlet &amp; Violet expansions. Cases, Costco bundles, displays, half and enhanced booster boxes and multi-item sets never get a type-based MSRP. The 30th Celebration Ultra-Premium Collections (Day and Night) use $179.99 each.</p>
+  <h2>The hold-or-sell signal</h2>
+  <p>Each tracked product gets four votes. Each is Hold, Sell, Neutral or Skipped (missing data):</p>
+  <ol>
+    <li><strong>30-day price change.</strong> Up 15% or more: Sell (fast run-ups often give some back). Down 15% or more: Hold (selling would lock in a recent drop). Otherwise Neutral.</li>
+    <li><strong>90-day trend.</strong> Up 10% or more: Hold. Down 10% or more: Sell. Otherwise Neutral.</li>
+    <li><strong>Price vs MSRP.</strong> At 2× MSRP or more while under a year old: Sell (new products can still be restocked or reprinted). At 1.15× MSRP or less: Hold (little premium to capture). Otherwise Neutral. Skipped when MSRP is unknown.</li>
+    <li><strong>Time since release.</strong> Under 120 days: Sell (launch window, when restocks are most common). Two years or more: Hold (past the main retail window). Otherwise Neutral.</li>
+  </ol>
+  <p>If Hold votes beat Sell votes by 2 or more, the product <strong>leans hold</strong>; the reverse <strong>leans sell</strong>; anything else is <strong>mixed</strong>. With no 30-day history or fewer than three scored rules it is <strong>not enough data</strong>.</p>
+  <p>The thresholds are deliberately simple and public. They are not tuned to past returns, they do not predict prices, and they are <strong>not financial advice</strong>.</p>
+  <h2>What we don't know</h2>
+  <ul><li>Print runs, reprint plans and retailer stock.</li><li>Condition of any specific item.</li><li>Prices outside TCGplayer (eBay, local stores, Pokémon Center).</li></ul>
+  <p>Found a wrong MSRP or a misclassified product? Tell us via the contact on the <a href="/about/">About</a> page.</p>
+</Base>

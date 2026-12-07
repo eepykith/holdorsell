@@ -1,0 +1,57 @@
+---
+import { SITE, DATA_DATE, fmtDate } from '../lib/data.mjs';
+import '../styles/global.css';
+const { title, description, jsonld = [], noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', description: SITE.tagline },
+  ...jsonld,
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#14213d" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="/"><span class="logo" aria-hidden="true">◐</span> Hold or Sell</a>
+      <nav aria-label="Main">
+        <a href="/products/">Products</a>
+        <a href="/sets/">Sets</a>
+        <a href="/calendar/">Calendar</a>
+        <a href="/hold-or-sell/">Helper</a>
+        <a href="/method/">Method</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <slot />
+  </main>
+  <footer class="foot">
+    <div class="wrap">
+      <p><strong>Not financial advice.</strong> Signals are simple, published rules applied to public price data. Prices are TCGplayer market prices via <a href="https://tcgcsv.com/" rel="nofollow noopener">TCGCSV</a>, data as of {fmtDate(DATA_DATE)}.</p>
+      <p>Hold or Sell is an unofficial fan site. It is not affiliated with, endorsed by, or sponsored by Nintendo, The Pokémon Company, Creatures, GAME FREAK or TCGplayer. Pokémon and product names are trademarks of their owners.</p>
+      <p><a href="/about/">About</a> · <a href="/method/">Method</a> · <a href="/affiliate-disclosure/">Affiliate disclosure</a> · <a href="/privacy/">Privacy</a> · <a href="/llms.txt">llms.txt</a></p>
+    </div>
+  </footer>
+</body>
+</html>

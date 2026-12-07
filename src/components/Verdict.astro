@@ -1,0 +1,5 @@
+---
+const { v } = Astro.props;
+const cls = v === 'Leans hold' ? 'b-hold' : v === 'Leans sell' ? 'b-sell' : v === 'Mixed signals' ? 'b-mixed' : 'b-none';
+---
+<span class={`badge ${cls}`}>{v}</span>

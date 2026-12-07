@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SETS, TRACKED_IDS, fmtDate } from '../../lib/data.mjs';
+const sets = SETS.filter((s) => s.products.some((p) => p.cur != null));
+---
+<Base title="Pokémon TCG sets: sealed product prices by set" description="Sealed product prices for every Sword & Shield, Scarlet & Violet and Mega Evolution set we track, newest first.">
+  <h1>Sets</h1>
+  <p class="lede">Sword &amp; Shield, Scarlet &amp; Violet and Mega Evolution sets, newest first.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Set</th><th>Released</th><th class="num">Sealed priced</th><th class="num">Full pages</th></tr></thead>
+    <tbody>{sets.map((s) => <tr><td><a href={`/sets/${s.slug}/`}>{s.name}</a></td><td>{fmtDate(s.released)}</td><td class="num">{s.products.filter((p) => p.cur != null).length}</td><td class="num">{s.products.filter((p) => TRACKED_IDS.has(p.id)).length}</td></tr>)}</tbody>
+  </table></div>
+</Base>

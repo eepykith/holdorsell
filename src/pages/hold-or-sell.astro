@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import { TRACKED, DATA_DATE, fmtDate } from '../lib/data.mjs';
+const rows = [...TRACKED].sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ id: p.id, n: p.name, s: p.slug, c: p.cur, m: p.msrp, v: p.signals.verdict, sig: p.signals.list.map((x) => [x.vote, x.label, x.why]) }));
+---
+<Base title="Hold-or-sell helper for sealed Pokémon products" description="Pick a sealed Pokémon product you own, enter what you paid and its condition, and see the price signals plus simple rules for which copy to sell. Not financial advice.">
+  <h1>Hold-or-sell helper</h1>
+  <p class="lede">Pick a product, tell us what you paid and how many you have. You get today's price, your gain or loss, the four price rules, and a few plain condition rules. Nothing you enter leaves your browser.</p>
+  <div class="notice"><strong>Not financial advice.</strong> This is a calculator plus published rules of thumb. Collectibles can drop in value. Decide for yourself.</div>
+  <form class="card" id="f" onsubmit="return false">
+    <label for="q">Product</label>
+    <input id="q" list="plist" placeholder="Start typing, e.g. Ultra-Premium" autocomplete="off" />
+    <datalist id="plist">{rows.map((r) => <option value={r.n} />)}</datalist>
+    <div class="grid three">
+      <div><label for="paid">You paid, per item ($)</label><input id="paid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 179.99" /></div>
+      <div><label for="qty">How many you have</label><input id="qty" type="number" min="1" step="1" value="1" inputmode="numeric" /></div>
+      <div><label for="cond">Worst copy's condition</label><select id="cond"><option value="mint">All mint</option><option value="minor">Minor box flaws, wrap intact</option><option value="damaged">Torn wrap or crushed</option></select></div>
+    </div>
+  </form>
+  <div id="out" aria-live="polite"><p class="muted">Choose a product to see its numbers.</p></div>
+  <p class="small muted">Prices as of {fmtDate(DATA_DATE)}. {TRACKED.length} products available. <a href="/method/">How the rules work</a>.</p>
+  <script id="pdata" type="application/json" set:html={JSON.stringify(rows)} />
+  <script is:inline>
+  (function(){
+    var rows = JSON.parse(document.getElementById('pdata').textContent);
+    var $ = function(id){ return document.getElementById(id); };
+    var money = function(v){ return v == null ? '—' : '$' + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+    var esc = function(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
+    var cls = {hold:'b-hold',sell:'b-sell',neutral:'b-mixed',none:'b-none'}, txt = {hold:'Hold',sell:'Sell',neutral:'Neutral',none:'Skipped'};
+    function render(){
+      var r = rows.find(function(x){ return x.n === $('q').value; });
+      if(!r){ $('out').innerHTML = '<p class="muted">Choose a product from the list to see its numbers.</p>'; return; }
+      var paid = parseFloat($('paid').value), qty = Math.max(1, parseInt($('qty').value || '1', 10)), cond = $('cond').value;
+      var h = '<div class="card"><h2 style="margin-top:0"><a href="/p/' + r.s + '/">' + esc(r.n) + '</a></h2>';
+      h += '<p>Market price today: <strong>' + money(r.c) + '</strong>' + (r.m ? ' · MSRP ' + money(r.m) + ' (' + (r.c / r.m).toFixed(2) + '×)' : ' · MSRP unknown') + '</p>';
+      if(!isNaN(paid) && paid > 0){ var g = r.c - paid; h += '<p>Per item you are ' + (g >= 0 ? '<strong class="up">up ' + money(g) : '<strong class="down">down ' + money(-g)) + '</strong> (' + (g >= 0 ? '+' : '−') + Math.abs(g / paid * 100).toFixed(0) + '%). For ' + qty + ': ' + money(r.c * qty) + ' at market, before selling fees and shipping.</p>'; }
+      h += '<p>Price signal: <span class="badge ' + (r.v === 'Leans hold' ? 'b-hold' : r.v === 'Leans sell' ? 'b-sell' : r.v === 'Mixed signals' ? 'b-mixed' : 'b-none') + '">' + esc(r.v) + '</span></p><ul class="signals">';
+      r.sig.forEach(function(s){ h += '<li><span class="badge ' + cls[s[0]] + '">' + txt[s[0]] + '</span> <strong>' + esc(s[1]) + '.</strong> ' + esc(s[2]) + '</li>'; });
+      h += '</ul></div><div class="card"><h3 style="margin-top:0">Condition and quantity rules</h3><ul>';
+      if(cond !== 'mint' && qty >= 2) h += '<li><strong>Sell the flawed copy first, keep the clean one.</strong> Long-term buyers pay for mint boxes, and a flaw gets harder to sell later when buyers can be pickier.</li>';
+      if(cond !== 'mint' && qty === 1) h += '<li><strong>A flawed box is a weaker long-term hold.</strong> Flaws tend to matter more over time, so this rule leans toward selling a flawed copy sooner rather than later.</li>';
+      if(cond === 'damaged') h += '<li><strong>Torn or doubtful wrap:</strong> price it below the market number shown and describe it plainly; many buyers treat it as opened.</li>';
+      if(cond === 'minor') h += '<li><strong>When you list it,</strong> photograph the flaws and say the wrap is intact. It avoids "not as described" returns.</li>';
+      if(!isNaN(paid) && paid > 0 && r.c >= paid * 2 && qty >= 2) h += '<li><strong>Up 2× or more with several copies:</strong> selling one can cover what you paid for all of them, so the rest are held at no net cost.</li>';
+      if(cond === 'mint') h += '<li><strong>Keep holds mint:</strong> store flat, out of sunlight, ideally in a hard case.</li>';
+      h += '</ul><p class="small muted">These are general collector rules of thumb, not a valuation of your item.</p></div>';
+      $('out').innerHTML = h;
+    }
+    ['q','paid','qty','cond'].forEach(function(id){ $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+  })();
+  </script>
+</Base>
