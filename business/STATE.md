@@ -44,3 +44,9 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 - Market price only (no per-condition, no sold listings). TCGCSV is a hobby mirror; terms for republishing TCGplayer prices not independently verified (we show derived numbers and link out).
 - Product classification is name-based (scripts/tcgcsv.mjs productType); "Other" bucket has ~50 V boxes/fun packs.
 - No product images (deliberate: avoids hotlinking TCGplayer photos).
+
+## Dec 8, 2026, ~1:37 PM PT: product-page SEO (branch seo-product-meta)
+- Product pages: titles now "[product] price: should I sell?" (no "| Hold or Sell" suffix; long names shortened to "Pokemon Center ETB"/"ETB"/"UPC", "(Exclusive)" dropped only when needed). 98/100 titles ≤60 chars; 87/100 carry "should I sell?"; the 2 Evolving Skies PC ETBs are 73 chars. Meta descriptions start "Should I sell [product]?" and use only page data; all 100 ≤155 chars.
+- New visible FAQ block on product pages ("What is the [product] price?", "Should I hold or sell [product]?"), built from existing sheet/rules styles, plus matching FAQPage JSON-LD. Product schema skipped: the site shows TCGplayer market prices, not offers it sells, and has no product images.
+- Checked: sitemap has all 100 product pages; canonicals correct; noindex only on 404; /products/ (linked from home nav) links all 100 products.
+- Google Search Console verification meta tag added in Base.astro <head> (all 148 pages).
