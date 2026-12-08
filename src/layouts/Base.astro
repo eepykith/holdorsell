@@ -1,12 +1,12 @@
 ---
 import { SITE, DATA_DATE, fmtDate } from '../lib/data.mjs';
 import '../styles/global.css';
-const { title, description, jsonld = [], noindex = false } = Astro.props;
+const { title, description, jsonld = [], noindex = false, bareTitle = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const path = Astro.url.pathname;
 const nav = [['/products/', 'Products'], ['/sets/', 'Sets'], ['/calendar/', 'Calendar'], ['/hold-or-sell/', 'Helper'], ['/method/', 'Method']];
 const current = (href) => path === href || (href === '/products/' && path.startsWith('/p/')) || (href === '/sets/' && path.startsWith('/sets/'));
-const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const fullTitle = bareTitle || title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
 const ld = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', description: SITE.tagline },
   ...jsonld,
@@ -17,6 +17,7 @@ const ld = [
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="google-site-verification" content="7bFFrE_zE52m9G2v-5kDYuZJ31EP9R48eb5JbgmkcRI" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />

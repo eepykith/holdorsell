@@ -16,16 +16,48 @@ const mkFor = (v) => (v == null || v === 0 ? null : v > 0 ? 'up' : 'dn');
 const rank = (() => { const pool = TRACKED.filter((x) => x.cur >= 20 && x.ch30 != null).sort((a, b) => b.ch30 - a.ch30); const i = pool.findIndex((x) => x.id === p.id); return i >= 0 && i < 8 ? i + 1 : null; })();
 const voteTxt = { hold: 'Hold', sell: 'Sell', neutral: 'Neutral', none: 'Skipped' };
 const url = `${SITE.url}/p/${p.slug}/`;
+const noData = p.signals.verdict === 'Not enough data';
+// Visible FAQ answers (also used for FAQPage JSON-LD, so the markup matches the page).
+const priceBits = [`The TCGplayer market price for ${p.name} is ${money(p.cur)} as of ${fmtDate(DATA_DATE)}`];
+if (p.low != null) priceBits.push(`The lowest TCGplayer listing is ${money(p.low)}`);
+if (p.msrp) priceBits.push(`That is ${p.ratio.toFixed(2)}× its ${money(p.msrp)} MSRP`);
+const changeBits = [['7 days', p.ch7], ['30 days', p.ch30], ['90 days', p.ch90]].filter(([, v]) => v != null).map(([k, v]) => `${signed(v)} over ${k}`);
+const faqPrice = priceBits.join('. ').replace(/^./, (c) => c.toUpperCase()) + '.' + (changeBits.length ? ` Change: ${changeBits.join(', ')}.` : '');
+const faqSignal = noData
+  ? `Not enough price history yet for a hold-or-sell signal on ${p.name}.`
+  : `Our four published rules give ${p.name} the signal "${p.signals.verdict}": ${p.signals.hold} hold ${p.signals.hold === 1 ? 'vote' : 'votes'} and ${p.signals.sell} sell ${p.signals.sell === 1 ? 'vote' : 'votes'} (data as of ${fmtDate(DATA_DATE)}).`;
+const faqs = [
+  { q: `What is the ${p.name} price?`, a: faqPrice },
+  { q: `Should I hold or sell ${p.name}?`, a: `${faqSignal} The rule-by-rule breakdown is on this page. These are mechanical rules, not a prediction and not financial advice.` },
+];
 const jsonld = [
   { '@context': 'https://schema.org', '@type': 'Dataset', name: `${p.name} price history`, description: `TCGplayer market price history for ${p.name} (sealed Pokémon TCG product), from TCGCSV.`, url, creator: { '@type': 'Organization', name: SITE.name }, isBasedOn: 'https://tcgcsv.com/', temporalCoverage: `${p.hist[0]?.d}/${p.hist[p.hist.length - 1]?.d}`, variableMeasured: 'Market price (USD)', license: 'https://holdorsell.pages.dev/method/' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' },
     { '@type': 'ListItem', position: 2, name: p.set, item: `${SITE.url}/sets/${p.setSlug}/` },
     { '@type': 'ListItem', position: 3, name: p.name, item: url } ] },
 ];
-const desc = `${p.name}: market price ${money(p.cur)}${p.msrp ? ` (${p.ratio.toFixed(2)}× its ${money(p.msrp)} MSRP)` : ''}, 30-day change ${signed(p.ch30)}. Signal: ${p.signals.verdict}. Data as of ${fmtDate(DATA_DATE)}.`;
+// SEO title/description (Dec 8, 2026). Built only from this page's data. Long official names are shortened
+// (Pokemon Center Elite Trainer Box -> Pokemon Center ETB, drop "(Exclusive)") only when needed to fit ~60/155 chars.
+const shortName = (n) => n.replace(/Pokemon Center Elite Trainer Box/g, 'Pokemon Center ETB').replace(/Elite Trainer Box/g, 'ETB').replace(/Ultra-Premium Collection/g, 'UPC').replace(/ \(Exclusive\)/, '');
+const title = (() => {
+  for (const suf of [' price: should I sell?', ' price']) for (const n of [p.name, shortName(p.name)]) if ((n + suf).length <= 60) return n + suf;
+  return shortName(p.name) + ' price';
+})();
+const tally = `${p.signals.hold} hold, ${p.signals.sell} sell`;
+const mkDesc = (n, msrp, tl, date) => {
+  const price = `${money(p.cur)} market price` + (msrp && p.msrp ? ` (${p.ratio.toFixed(1)}× MSRP)` : '');
+  const ch = p.ch30 != null ? `, ${signed(p.ch30)} in 30 days` : '';
+  const sig = noData ? 'Not enough data for a signal yet' : `Signal: ${p.signals.verdict.toLowerCase()}` + (tl ? ` (${tally})` : '');
+  return `Should I sell ${n}? ${price}${ch}. ${sig}.` + (date ? ` As of ${fmtDate(DATA_DATE)}.` : '');
+};
+const desc = (() => {
+  for (const o of [[p.name, 1, 1, 1], [p.name, 1, 1, 0], [p.name, 1, 0, 0], [shortName(p.name), 1, 0, 0], [shortName(p.name), 0, 0, 0]]) { const d = mkDesc(...o); if (d.length <= 155) return d; }
+  return mkDesc(shortName(p.name), 0, 0, 0);
+})();
 ---
-<Base title={`${p.name} price: hold or sell?`} description={desc} jsonld={jsonld}>
+<Base title={title} description={desc} jsonld={jsonld} bareTitle>
   <p class="crumbs"><a href="/">Home</a> › <a href={`/sets/${p.setSlug}/`}>{p.set}</a></p>
   <div class="pd">
     <div class="pd-left">
@@ -81,5 +113,15 @@ const desc = `${p.name}: market price ${money(p.cur)}${p.msrp ? ` (${p.ratio.toF
       </section>
     </div>
   </div>
+  <section aria-labelledby="h-faq">
+    <div class="head"><h2 id="h-faq">Questions about {p.name}</h2></div>
+    <div class="sheet">
+      <span class="band" aria-hidden="true"></span>
+      <ol class="rules">
+        {faqs.map((f, i) => <li><b>Q{i + 1}</b><div><strong>{f.q}</strong><p>{f.a}</p></div></li>)}
+      </ol>
+      <p class="sheet-f">See <a href="/method/">how the rules work</a>.</p>
+    </div>
+  </section>
   {related.length > 0 && (<section aria-labelledby="h-rel"><div class="head"><h2 id="h-rel">More from {p.set}</h2></div><ProductTable rows={related} show={['cur', 'ratio', 'ch30', 'verdict']} board={related.length >= 2} /></section>)}
 </Base>
