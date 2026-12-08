@@ -20,7 +20,7 @@ const noData = p.signals.verdict === 'Not enough data';
 // Visible FAQ answers (also used for FAQPage JSON-LD, so the markup matches the page).
 const priceBits = [`The TCGplayer market price for ${p.name} is ${money(p.cur)} as of ${fmtDate(DATA_DATE)}`];
 if (p.low != null) priceBits.push(`The lowest TCGplayer listing is ${money(p.low)}`);
-if (p.msrp) priceBits.push(`That is ${p.ratio.toFixed(2)}× its ${money(p.msrp)} MSRP`);
+if (p.msrp) priceBits.push(`The market price is ${p.ratio.toFixed(2)}× its ${money(p.msrp)} MSRP`);
 const changeBits = [['7 days', p.ch7], ['30 days', p.ch30], ['90 days', p.ch90]].filter(([, v]) => v != null).map(([k, v]) => `${signed(v)} over ${k}`);
 const faqPrice = priceBits.join('. ').replace(/^./, (c) => c.toUpperCase()) + '.' + (changeBits.length ? ` Change: ${changeBits.join(', ')}.` : '');
 const faqSignal = noData
