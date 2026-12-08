@@ -51,3 +51,7 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 - Checked: sitemap has all 100 product pages; canonicals correct; noindex only on 404; /products/ (linked from home nav) links all 100 products.
 - Google Search Console verification meta tag and Impact (TCGplayer affiliate) site verification meta tag added in Base.astro <head> (all 148 pages). Deploy planned after 2:00 PM PT, once the daily run has landed.
 - 2:30 PM PT: merged to main (4ed4bf8) and deployed with wrangler (no daily commit after 1:30 PM PT on main; daily.sh not running). Live homepage curl shows both verification tags.
+
+## Dec 8, 2026, ~2:40 PM PT: IndexNow (Bing) instead of Bing Webmaster
+- Bing Webmaster sign-in not possible, so IndexNow: key file public/3cbf7449ec627478f016db9662366516.txt (served at https://holdorsell.pages.dev/3cbf7449ec627478f016db9662366516.txt).
+- scripts/daily.sh: after wrangler deploy, best-effort IndexNow ping of all sitemap URLs (subshell + `|| true`, 20s curl timeout); cannot fail the daily run.

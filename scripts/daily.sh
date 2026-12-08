@@ -45,6 +45,13 @@ git push -q origin main || echo "WARN: git push failed (deploy continues; data i
 CLOUDFLARE_API_TOKEN="$(tr -d '\n\r ' < "$TOKEN_FILE")" CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID" \
   npx wrangler pages deploy dist --project-name "$PROJECT" --branch main --commit-dirty=true
 
+# IndexNow ping (Bing etc.): submit all sitemap URLs. Best effort only; never fails the daily run.
+( INDEXNOW_KEY=3cbf7449ec627478f016db9662366516
+  urls=$(grep -o '<loc>[^<]*</loc>' dist/sitemap-0.xml | sed 's/<\/*loc>//g' | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.stringify(d.trim().split(/\n/))))")
+  icode=$(curl -s -m 20 -o /dev/null -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
+    -d "{\"host\":\"holdorsell.pages.dev\",\"key\":\"$INDEXNOW_KEY\",\"keyLocation\":\"$SITE/$INDEXNOW_KEY.txt\",\"urlList\":$urls}")
+  echo "IndexNow ping: HTTP $icode" ) || true
+
 # Verify the live site serves today's data.
 want=$(node -e "console.log(new Date('$DATA_DATE'+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}))")
 for i in 1 2 3 4 5 6; do
