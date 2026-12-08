@@ -50,3 +50,4 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 - New visible FAQ block on product pages ("What is the [product] price?", "Should I hold or sell [product]?"), built from existing sheet/rules styles, plus matching FAQPage JSON-LD. Product schema skipped: the site shows TCGplayer market prices, not offers it sells, and has no product images.
 - Checked: sitemap has all 100 product pages; canonicals correct; noindex only on 404; /products/ (linked from home nav) links all 100 products.
 - Google Search Console verification meta tag and Impact (TCGplayer affiliate) site verification meta tag added in Base.astro <head> (all 148 pages). Deploy planned after 2:00 PM PT, once the daily run has landed.
+- 2:30 PM PT: merged to main (4ed4bf8) and deployed with wrangler (no daily commit after 1:30 PM PT on main; daily.sh not running). Live homepage curl shows both verification tags.
