@@ -55,3 +55,4 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 ## Dec 8, 2026, ~2:40 PM PT: IndexNow (Bing) instead of Bing Webmaster
 - Bing Webmaster sign-in not possible, so IndexNow: key file public/3cbf7449ec627478f016db9662366516.txt (served at https://holdorsell.pages.dev/3cbf7449ec627478f016db9662366516.txt).
 - scripts/daily.sh: after wrangler deploy, best-effort IndexNow ping of all sitemap URLs (subshell + `|| true`, 20s curl timeout); cannot fail the daily run.
+- First manual IndexNow submission (2:36 PM PT): 147 URLs from live sitemap-0.xml, HTTP 202 (accepted).
