@@ -1,32 +1,42 @@
 ---
+// Product list as slab labels: name line, figures line, grade cell.
+// board: on desktop, split into two columns (read down the left column, then the right).
 import { money, signed, TRACKED_IDS } from '../lib/data.mjs';
 import { tcgplayerLink, linkRel } from '../config/affiliate.mjs';
 import Verdict from './Verdict.astro';
-const { rows, show = ['cur', 'msrp', 'ratio', 'ch30', 'verdict'] } = Astro.props;
+const { rows, show = ['cur', 'msrp', 'ratio', 'ch30', 'verdict'], board = rows.length >= 6 } = Astro.props;
+const COLS = {
+  cur: ['Market', '10.2ch', (p) => money(p.cur)],
+  msrp: ['MSRP', '9.4ch', (p) => money(p.msrp)],
+  ratio: ['vs MSRP', '7.2ch', (p) => (p.ratio ? p.ratio.toFixed(2) + '×' : '—')],
+  ch7: ['7 days', '8ch', (p) => signed(p.ch7)],
+  ch30: ['30 days', '8ch', (p) => signed(p.ch30)],
+  ch90: ['90 days', '8ch', (p) => signed(p.ch90)],
+};
+const figs = show.filter((k) => COLS[k]);
+const varInFig = figs.length <= 3;
+const fig = figs.map((k) => COLS[k][1]).join(' ') + (varInFig ? ' 1fr' : '');
 const cls = (v) => (v == null ? '' : v > 0 ? 'up' : v < 0 ? 'down' : '');
+const split = (name) => { const m = name.match(/^(.*?)\s*(\[[^\]]+\])\s*(.*)$/); return m ? [(m[1] + ' ' + m[3]).trim(), m[2]] : [name, null]; };
+const hasVerdict = show.includes('verdict');
+const items = rows.map((p) => { const tracked = TRACKED_IDS.has(p.id); const [base, variant] = split(p.name); return { p, tracked, base, variant, Tag: tracked ? 'a' : 'div' }; });
+const heads = board ? [false, true] : [false];
 ---
-<div class="table-wrap"><table>
-  <thead><tr><th>Product</th>
-    {show.includes('cur') && <th class="num">Market</th>}
-    {show.includes('msrp') && <th class="num">MSRP</th>}
-    {show.includes('ratio') && <th class="num">vs MSRP</th>}
-    {show.includes('ch7') && <th class="num">7 days</th>}
-    {show.includes('ch30') && <th class="num">30 days</th>}
-    {show.includes('ch90') && <th class="num">90 days</th>}
-    {show.includes('verdict') && <th>Signal</th>}
-  </tr></thead>
-  <tbody>
-  {rows.map((p) => (
-    <tr>
-      <td>{TRACKED_IDS.has(p.id) ? <a href={`/p/${p.slug}/`}>{p.name}</a> : <>{p.name} <a class="small" href={tcgplayerLink(p.url)} rel={linkRel()}>TCGplayer</a></>}<div class="small muted">{p.type}</div></td>
-      {show.includes('cur') && <td class="num">{money(p.cur)}</td>}
-      {show.includes('msrp') && <td class="num">{money(p.msrp)}</td>}
-      {show.includes('ratio') && <td class="num">{p.ratio ? p.ratio.toFixed(2) + '×' : '—'}</td>}
-      {show.includes('ch7') && <td class={`num ${cls(p.ch7)}`}>{signed(p.ch7)}</td>}
-      {show.includes('ch30') && <td class={`num ${cls(p.ch30)}`}>{signed(p.ch30)}</td>}
-      {show.includes('ch90') && <td class={`num ${cls(p.ch90)}`}>{signed(p.ch90)}</td>}
-      {show.includes('verdict') && <td>{TRACKED_IDS.has(p.id) ? <Verdict v={p.signals.verdict} /> : <span class="small muted">not scored</span>}</td>}
-    </tr>
-  ))}
-  </tbody>
-</table></div>
+<div class={`slabs${board ? ' board' : ''}${hasVerdict ? '' : ' nov'}`} style={`--fig:${fig};--rows:${Math.ceil(rows.length / 2)}`}>
+  {heads.map((alt) => <div class={`slabs-h${alt ? ' alt' : ''}`} aria-hidden="true"><div class="f">{figs.map((k) => <span>{COLS[k][0]}</span>)}</div><div class="g">{hasVerdict ? 'Signal' : ''}</div></div>)}
+  <ol class="slab-list">
+    {items.map(({ p, tracked, base, variant, Tag }) => (
+      <li><Tag class="slab" href={tracked ? `/p/${p.slug}/` : undefined}>
+        <div class="body">
+          <span class="nm">{base}{variant && !varInFig && <span class="var"> {variant}</span>}</span>
+          <div class="fig">
+            {figs.map((k) => <span class={k.startsWith('ch') ? cls(p[k]) : ''}><span class="vh">{COLS[k][0]}: </span>{COLS[k][2](p)}</span>)}
+            {variant && varInFig && <span class="var vf">{variant.slice(1, -1)}</span>}
+          </div>
+          {!tracked && <a class="ext" href={tcgplayerLink(p.url)} rel={linkRel()}>See it on TCGplayer</a>}
+        </div>
+        {hasVerdict && (tracked ? <Verdict v={p.signals.verdict} cell /> : <div class="grade g-none"><span class="mk no" aria-hidden="true"></span><span>Not scored</span></div>)}
+      </Tag></li>
+    ))}
+  </ol>
+</div>

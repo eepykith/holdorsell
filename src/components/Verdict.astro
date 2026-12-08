@@ -1,5 +1,10 @@
 ---
-const { v } = Astro.props;
-const cls = v === 'Leans hold' ? 'b-hold' : v === 'Leans sell' ? 'b-sell' : v === 'Mixed signals' ? 'b-mixed' : 'b-none';
+// Verdict tag. Wording is exactly what src/lib/data.mjs produces.
+// cell: render as the grade cell at the right edge of a slab row.
+const { v, cell = false } = Astro.props;
+const key = v === 'Leans hold' ? 'hold' : v === 'Leans sell' ? 'sell' : v === 'Mixed signals' ? 'mixed' : 'none';
+const mk = { hold: 'up', sell: 'dn', mixed: 'dm', none: 'no' }[key];
 ---
-<span class={`badge ${cls}`}>{v}</span>
+{cell
+  ? <div class={`grade g-${key}`}><span class={`mk ${mk}`} aria-hidden="true"></span><span><span class="vh">Signal: </span>{v}</span></div>
+  : <span class={`badge b-${key}`}>{v}</span>}

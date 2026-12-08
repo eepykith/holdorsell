@@ -47,6 +47,7 @@ const rows = [...TRACKED].sort((a, b) => a.name.localeCompare(b.name)).map((p) =
       $('out').innerHTML = h;
     }
     ['q','paid','qty','cond'].forEach(function(id){ $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+    var pre = new URLSearchParams(location.search).get('q'); if (pre) { $('q').value = pre; render(); }
   })();
   </script>
 </Base>
