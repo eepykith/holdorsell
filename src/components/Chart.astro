@@ -1,31 +1,40 @@
 ---
 import { money, fmtDate } from '../lib/data.mjs';
 const { hist, msrp } = Astro.props;
-const W = 640, H = 260, L = 72, R = 12, T = 14, B = 34;
+// Plot area fills the viewBox; axis labels are HTML so they stay readable at phone width.
+const W = 600, H = 240;
 let body = null;
 if (hist.length >= 2) {
   const t0 = hist[0].t, t1 = hist[hist.length - 1].t;
   const vals = hist.map((h) => h.m).concat(msrp ? [msrp] : []);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   const pad = (hi - lo) * 0.08 || hi * 0.05 || 1; lo = Math.max(0, lo - pad); hi = hi + pad;
-  const x = (t) => L + ((t - t0) / (t1 - t0 || 1)) * (W - L - R);
-  const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const x = (t) => ((t - t0) / (t1 - t0 || 1)) * W;
+  const y = (v) => (1 - (v - lo) / (hi - lo)) * H;
   const pts = hist.map((h) => `${x(h.t).toFixed(1)},${y(h.m).toFixed(1)}`).join(' ');
-  const ticks = [0, 0.5, 1].map((f) => lo + f * (hi - lo));
-  body = { pts, ticks, y, x, t0, t1, msrpY: msrp ? y(msrp) : null, last: hist[hist.length - 1] };
+  const ticks = [0.1, 0.5, 0.9].map((f) => lo + f * (hi - lo));
+  body = { pts, ticks, y, x, msrpY: msrp ? y(msrp) : null, last: hist[hist.length - 1] };
 }
 const first = hist[0], last = hist[hist.length - 1];
+const pctY = (v) => ((body.y(v) / H) * 100).toFixed(2) + '%';
 ---
-<figure class="chart card">
+<figure class="chart">
   {body ? (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Market price from ${fmtDate(first.d)} (${money(first.m)}) to ${fmtDate(last.d)} (${money(last.m)})`}>
-      {body.ticks.map((v) => (<g><line x1={L} x2={W - R} y1={body.y(v)} y2={body.y(v)} stroke="currentColor" opacity=".12" /><text x={L - 6} y={body.y(v) + 4} font-size="12" text-anchor="end" fill="currentColor" opacity=".7">{'$' + Math.round(v).toLocaleString('en-US')}</text></g>))}
-      {body.msrpY != null && (<g><line x1={L} x2={W - R} y1={body.msrpY} y2={body.msrpY} stroke="#8a6d00" stroke-dasharray="6 5" stroke-width="1.5" /><text x={W - R} y={body.msrpY - 5} font-size="12" text-anchor="end" fill="#8a6d00">MSRP {money(msrp)}</text></g>)}
-      <polyline points={body.pts} fill="none" stroke="#2b59c3" stroke-width="2.5" stroke-linejoin="round" />
-      {hist.map((h) => <circle cx={body.x(h.t)} cy={body.y(h.m)} r="2.2" fill="#2b59c3"><title>{fmtDate(h.d)}: {money(h.m)}</title></circle>)}
-      <text x={L} y={H - 10} font-size="12" fill="currentColor" opacity=".7">{fmtDate(first.d)}</text>
-      <text x={W - R} y={H - 10} font-size="12" text-anchor="end" fill="currentColor" opacity=".7">{fmtDate(last.d)}</text>
-    </svg>
+    <>
+      <div class="plot">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Market price from ${fmtDate(first.d)} (${money(first.m)}) to ${fmtDate(last.d)} (${money(last.m)})`}>
+          {body.ticks.map((v) => <line x1="0" x2={W} y1={body.y(v)} y2={body.y(v)} stroke="var(--hair)" stroke-width="1" />)}
+          <line x1="0" x2={W} y1={H} y2={H} stroke="var(--ink)" stroke-width="1.5" />
+          <line x1="0" x2="0" y1="0" y2={H} stroke="var(--ink)" stroke-width="1.5" />
+          {body.msrpY != null && <line x1="0" x2={W} y1={body.msrpY} y2={body.msrpY} stroke="var(--ink)" stroke-dasharray="7 5" stroke-width="1.5" />}
+          <polyline points={body.pts} fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" />
+          {hist.map((h) => <circle cx={body.x(h.t)} cy={body.y(h.m)} r="2.6" fill="var(--ink)"><title>{fmtDate(h.d)}: {money(h.m)}</title></circle>)}
+        </svg>
+        {body.ticks.map((v) => <span class="yl" style={`top:${pctY(v)}`} aria-hidden="true">{'$' + Math.round(v).toLocaleString('en-US')}</span>)}
+        {body.msrpY != null && <span class="tag" style={`top:${pctY(msrp)}`} aria-hidden="true">MSRP {money(msrp)}</span>}
+      </div>
+      <div class="xl" aria-hidden="true"><span>{fmtDate(first.d)}</span><span>{fmtDate(last.d)}</span></div>
+    </>
   ) : <p class="muted">Not enough price history to draw a chart yet.</p>}
   <figcaption class="small muted">TCGplayer market price, {hist.length} data points. Weekly and monthly points before Dec 2026 come from the TCGCSV price archive; daily points accrue from Dec 6, 2026 on.{msrp ? ' Dashed line: MSRP.' : ''}</figcaption>
 </figure>

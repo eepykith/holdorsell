@@ -3,6 +3,9 @@ import { SITE, DATA_DATE, fmtDate } from '../lib/data.mjs';
 import '../styles/global.css';
 const { title, description, jsonld = [], noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const path = Astro.url.pathname;
+const nav = [['/products/', 'Products'], ['/sets/', 'Sets'], ['/calendar/', 'Calendar'], ['/hold-or-sell/', 'Helper'], ['/method/', 'Method']];
+const current = (href) => path === href || (href === '/products/' && path.startsWith('/p/')) || (href === '/sets/' && path.startsWith('/sets/'));
 const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
 const ld = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', description: SITE.tagline },
@@ -24,7 +27,8 @@ const ld = [
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta name="twitter:card" content="summary" />
-  <meta name="theme-color" content="#14213d" />
+  <meta name="theme-color" content="#0F3D2E" />
+  <link rel="preload" href="/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />
   {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
@@ -32,14 +36,13 @@ const ld = [
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <div class="wrap bar">
-      <a class="brand" href="/"><span class="logo" aria-hidden="true">◐</span> Hold or Sell</a>
+    <div class="wrap">
+      <div class="bar">
+        <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>Hold or Sell</a>
+        <span class="datemeta">Prices of {fmtDate(DATA_DATE)}</span>
+      </div>
       <nav aria-label="Main">
-        <a href="/products/">Products</a>
-        <a href="/sets/">Sets</a>
-        <a href="/calendar/">Calendar</a>
-        <a href="/hold-or-sell/">Helper</a>
-        <a href="/method/">Method</a>
+        {nav.map(([href, label]) => <a href={href} aria-current={current(href) ? 'page' : undefined}>{label}</a>)}
       </nav>
     </div>
   </header>
@@ -48,9 +51,12 @@ const ld = [
   </main>
   <footer class="foot">
     <div class="wrap">
-      <p><strong>Not financial advice.</strong> Signals are simple, published rules applied to public price data. Prices are TCGplayer market prices via <a href="https://tcgcsv.com/" rel="nofollow noopener">TCGCSV</a>, data as of {fmtDate(DATA_DATE)}.</p>
-      <p>Hold or Sell is an unofficial fan site. It is not affiliated with, endorsed by, or sponsored by Nintendo, The Pokémon Company, Creatures, GAME FREAK or TCGplayer. Pokémon and product names are trademarks of their owners.</p>
-      <p><a href="/about/">About</a> · <a href="/method/">Method</a> · <a href="/affiliate-disclosure/">Affiliate disclosure</a> · <a href="/privacy/">Privacy</a> · <a href="/llms.txt">llms.txt</a></p>
+      <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>Hold or Sell</a>
+      <div>
+        <p><strong>Not financial advice.</strong> Signals are simple, published rules applied to public price data. Prices are TCGplayer market prices via <a href="https://tcgcsv.com/" rel="nofollow noopener">TCGCSV</a>, data as of {fmtDate(DATA_DATE)}.</p>
+        <p>Hold or Sell is an unofficial fan site. It is not affiliated with, endorsed by, or sponsored by Nintendo, The Pokémon Company, Creatures, GAME FREAK or TCGplayer. Pokémon and product names are trademarks of their owners.</p>
+        <nav aria-label="Footer"><a href="/about/">About</a><a href="/method/">Method</a><a href="/affiliate-disclosure/">Affiliate disclosure</a><a href="/privacy/">Privacy</a><a href="/llms.txt">llms.txt</a></nav>
+      </div>
     </div>
   </footer>
 </body>

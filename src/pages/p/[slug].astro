@@ -9,6 +9,11 @@ export function getStaticPaths() { return TRACKED.map((p) => ({ params: { slug: 
 const { p } = Astro.props;
 const related = TRACKED.filter((x) => x.setSlug === p.setSlug && x.id !== p.id).slice(0, 8);
 const voteCls = { hold: 'b-hold', sell: 'b-sell', neutral: 'b-mixed', none: 'b-none' };
+const vkey = { 'Leans hold': 'hold', 'Leans sell': 'sell', 'Mixed signals': 'mixed' }[p.signals.verdict] || 'none';
+const vmk = { hold: 'up', sell: 'dn', mixed: 'dm', none: 'no' }[vkey];
+const cls = (v) => (v == null ? '' : v > 0 ? 'up' : v < 0 ? 'down' : '');
+const mkFor = (v) => (v == null || v === 0 ? null : v > 0 ? 'up' : 'dn');
+const rank = (() => { const pool = TRACKED.filter((x) => x.cur >= 20 && x.ch30 != null).sort((a, b) => b.ch30 - a.ch30); const i = pool.findIndex((x) => x.id === p.id); return i >= 0 && i < 8 ? i + 1 : null; })();
 const voteTxt = { hold: 'Hold', sell: 'Sell', neutral: 'Neutral', none: 'Skipped' };
 const url = `${SITE.url}/p/${p.slug}/`;
 const jsonld = [
@@ -22,29 +27,59 @@ const desc = `${p.name}: market price ${money(p.cur)}${p.msrp ? ` (${p.ratio.toF
 ---
 <Base title={`${p.name} price: hold or sell?`} description={desc} jsonld={jsonld}>
   <p class="crumbs"><a href="/">Home</a> › <a href={`/sets/${p.setSlug}/`}>{p.set}</a></p>
-  <h1>{p.name}</h1>
-  <p class="lede">{p.type} · {p.set} · released {fmtDate(p.released)}</p>
-  <div class="grid three stats">
-    <div class="card stat"><b>{money(p.cur)}</b><span>TCGplayer market price, {fmtDate(DATA_DATE)}</span></div>
-    <div class="card stat"><b>{money(p.msrp)}</b><span>{p.msrp ? <>MSRP (<a href={p.msrpSource.url} rel="nofollow noopener">source</a>)</> : 'MSRP unknown'}</span></div>
-    <div class="card stat"><b>{p.ratio ? p.ratio.toFixed(2) + '×' : '—'}</b><span>price vs MSRP</span></div>
+  <div class="pd">
+    <div class="pd-left">
+      <section class="big" aria-labelledby="pname">
+        <span class={`band ${vkey}`} aria-hidden="true"></span>
+        <div class="big-g">
+          <div class="big-b">
+            <div class="big-h"><span>{p.type}</span>{rank && <span>30-day gainer #{rank}</span>}</div>
+            <h1 id="pname">{p.name}</h1>
+            <p class="big-sub">{p.set} · released {fmtDate(p.released)}</p>
+            <dl class="big-figs">
+              <div class="price"><dt>Market</dt><dd>{money(p.cur)}</dd></div>
+              {[['7 days', p.ch7], ['30 days', p.ch30], ['90 days', p.ch90]].map(([k, v]) => <div><dt>{k}</dt><dd class={cls(v)}>{mkFor(v) && <span class={`mk ${mkFor(v)}`} aria-hidden="true"></span>}{signed(v)}</dd></div>)}
+            </dl>
+          </div>
+          <div class={`big-grade g-${vkey}`}><span class={`mk ${vmk}`} aria-hidden="true"></span><span><span class="vh">Signal: </span>{p.signals.verdict}</span><small aria-hidden="true">Signal</small></div>
+        </div>
+        <p class="big-f">TCGplayer market price, {fmtDate(DATA_DATE)}</p>
+      </section>
+      <h2 class="vh">Where to check prices</h2>
+      <div class="acts">
+        <a class="btn" href={tcgplayerLink(p.url)} rel={linkRel()}>See it on TCGplayer</a>
+        <a class="btn alt" href={ebayLink(p.name)} rel={linkRel()}>Search eBay (Buy It Now)</a>
+      </div>
+      <p class="small muted disc">Plain links today; see the <a href="/affiliate-disclosure/">affiliate disclosure</a>. Lowest listing on TCGplayer today: {money(p.low)}. Condition matters for sealed: dents, crushed corners or torn wrap usually sell below the market price shown here.</p>
+    </div>
+
+    <div class="pd-right">
+      <section aria-labelledby="h-sig">
+        <div class="head"><h2 id="h-sig">Signal: {p.signals.verdict}</h2><p class="jump">4 rules</p></div>
+        <div class="sheet">
+          <span class="band" aria-hidden="true"></span>
+          <div class="sheet-h"><h3>Rule check</h3><span>Each rule votes</span></div>
+          <ol class="why">
+            {p.signals.list.map((s) => <li><span class={`badge ${voteCls[s.vote]}`}>{voteTxt[s.vote]}</span><div><strong>{s.label}</strong><p>{s.why}</p></div></li>)}
+          </ol>
+          <div class="tally"><span>{p.signals.hold} hold vs {p.signals.sell} sell</span><span class={`badge b-${vkey}`}>{p.signals.verdict}</span></div>
+          <p class="sheet-f">"Leans hold" or "Leans sell" needs a margin of 2. These are mechanical rules, not a prediction and not financial advice. <a href="/method/">How the rules work</a>.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-price">
+        <div class="head"><h2 id="h-price">Price history</h2><p class="jump">Market vs MSRP</p></div>
+        <div class="sheet">
+          <span class="band" aria-hidden="true"></span>
+          <div class="chart-wrap"><Chart hist={p.hist} msrp={p.msrp} /></div>
+          <dl class="vs">
+            <div><dt>Market</dt><dd>{money(p.cur)}</dd></div>
+            <div><dt>MSRP</dt><dd>{money(p.msrp)}</dd><dd class="src">{p.msrp ? <a href={p.msrpSource.url} rel="nofollow noopener">source</a> : 'MSRP unknown'}</dd></div>
+            <div><dt>vs MSRP</dt><dd>{p.ratio ? p.ratio.toFixed(2) + '×' : '—'}</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
   </div>
-  <div class="grid three stats">
-    <div class="card stat"><b>{signed(p.ch7)}</b><span>7 days</span></div>
-    <div class="card stat"><b>{signed(p.ch30)}</b><span>30 days</span></div>
-    <div class="card stat"><b>{signed(p.ch90)}</b><span>90 days</span></div>
-  </div>
-  <h2>Price history</h2>
-  <Chart hist={p.hist} msrp={p.msrp} />
-  <h2>Signal: <Verdict v={p.signals.verdict} /></h2>
-  <div class="card">
-    <ul class="signals">
-      {p.signals.list.map((s) => <li><span class={`badge ${voteCls[s.vote]}`}>{voteTxt[s.vote]}</span> <strong>{s.label}.</strong> {s.why}</li>)}
-    </ul>
-    <p class="small muted">{p.signals.hold} hold vs {p.signals.sell} sell. "Leans hold" or "Leans sell" needs a margin of 2. These are mechanical rules, not a prediction and not financial advice. <a href="/method/">How the rules work</a>.</p>
-  </div>
-  <h2>Where to check prices</h2>
-  <p><a class="btn" href={tcgplayerLink(p.url)} rel={linkRel()}>See it on TCGplayer</a><a class="btn alt" href={ebayLink(p.name)} rel={linkRel()}>Search eBay (Buy It Now)</a></p>
-  <p class="small muted">Plain links today; see the <a href="/affiliate-disclosure/">affiliate disclosure</a>. Lowest listing on TCGplayer today: {money(p.low)}. Condition matters for sealed: dents, crushed corners or torn wrap usually sell below the market price shown here.</p>
-  {related.length > 0 && (<><h2>More from {p.set}</h2><ProductTable rows={related} show={['cur', 'ratio', 'ch30', 'verdict']} /></>)}
+  {related.length > 0 && (<section aria-labelledby="h-rel"><div class="head"><h2 id="h-rel">More from {p.set}</h2></div><ProductTable rows={related} show={['cur', 'ratio', 'ch30', 'verdict']} board={related.length >= 2} /></section>)}
 </Base>

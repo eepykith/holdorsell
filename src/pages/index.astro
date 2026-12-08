@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProductTable from '../components/ProductTable.astro';
-import { TRACKED, PRICED, DATA_DATE, SNAPSHOT_COUNT, FIRST_SNAPSHOT, fmtDate, SITE } from '../lib/data.mjs';
+import { TRACKED, PRICED, DATA_DATE, SNAPSHOT_COUNT, FIRST_SNAPSHOT, fmtDate, money, signed } from '../lib/data.mjs';
 const pool = TRACKED.filter((p) => p.cur >= 20);
 const up30 = pool.filter((p) => p.ch30 != null).sort((a, b) => b.ch30 - a.ch30).slice(0, 8);
 const down30 = pool.filter((p) => p.ch30 != null).sort((a, b) => a.ch30 - b.ch30).slice(0, 8);
@@ -10,29 +10,95 @@ const down7 = pool.filter((p) => p.ch7 != null).sort((a, b) => a.ch7 - b.ch7).sl
 const vs = TRACKED.filter((p) => p.ratio != null);
 const best = [...vs].sort((a, b) => b.ratio - a.ratio).slice(0, 8);
 const worst = [...vs].sort((a, b) => a.ratio - b.ratio).slice(0, 8);
-const counts = { hold: TRACKED.filter((p) => p.signals.verdict === 'Leans hold').length, sell: TRACKED.filter((p) => p.signals.verdict === 'Leans sell').length };
+const n = (v) => TRACKED.filter((p) => p.signals.verdict === v).length;
+const counts = { hold: n('Leans hold'), mixed: n('Mixed signals'), sell: n('Leans sell'), none: n('Not enough data') };
+const pctW = (c) => ((c / TRACKED.length) * 100).toFixed(2) + '%';
+const names = [...TRACKED].sort((a, b) => a.name.localeCompare(b.name)).map((p) => p.name);
 ---
 <Base title="Hold or Sell: sealed Pokémon TCG prices vs MSRP" description={`Daily TCGplayer market prices for ${TRACKED.length} sealed Pokémon TCG products, price vs MSRP, movers and a transparent hold-or-sell signal. Data as of ${fmtDate(DATA_DATE)}.`}>
-  <h1>Should you hold or sell that sealed Pokémon product?</h1>
-  <p class="lede">Market prices for sealed Pokémon TCG products (ETBs, booster boxes, bundles, UPCs), compared with MSRP, with a simple signal built from four published rules. Not financial advice.</p>
-  <div class="grid three stats">
-    <div class="card stat"><b>{TRACKED.length}</b><span>products with full pages</span></div>
-    <div class="card stat"><b>{PRICED.length.toLocaleString()}</b><span>sealed products priced today</span></div>
-    <div class="card stat"><b>{fmtDate(DATA_DATE)}</b><span>price data date ({SNAPSHOT_COUNT} snapshots since {fmtDate(FIRST_SNAPSHOT)})</span></div>
+  <div class="hero">
+    <div class="hero-t">
+      <h1>Should you hold or sell that sealed Pokémon product?</h1>
+      <p class="lede">Market prices for sealed Pokémon TCG products (ETBs, booster boxes, bundles, UPCs), compared with MSRP, with a simple signal built from four published rules. Not financial advice.</p>
+    </div>
+    <section class="pop" aria-labelledby="pop-h">
+      <div class="pop-band" aria-hidden="true">
+        <i class="band hold" style={`width:${pctW(counts.hold)}`}></i><i class="band mixed" style={`width:${pctW(counts.mixed)}`}></i><i class="band sell" style={`width:${pctW(counts.sell)}`}></i><i class="band none" style={`width:${pctW(counts.none)}`}></i>
+      </div>
+      <h2 class="pop-h" id="pop-h">Signals today, {TRACKED.length} tracked products</h2>
+      <div class="cells">
+        <div><b>{counts.hold}</b><span><span class="mk up up" aria-hidden="true"></span>Leans hold</span></div>
+        <div><b>{counts.mixed}</b><span><span class="mk dm" aria-hidden="true"></span>Mixed signals</span></div>
+        <div><b>{counts.sell}</b><span><span class="mk dn down" aria-hidden="true"></span>Leans sell</span></div>
+        <div><b>{counts.none}</b><span><span class="mk no" aria-hidden="true"></span>Not enough data</span></div>
+      </div>
+      <p class="pop-f">{PRICED.length.toLocaleString()} sealed products priced · {SNAPSHOT_COUNT} snapshots since {fmtDate(FIRST_SNAPSHOT)}</p>
+    </section>
+    <div class="checkrow">
+      <form class="check" action="/hold-or-sell/" method="get">
+        <button type="submit">Check a product you own</button>
+        <input type="search" name="q" list="home-plist" aria-label="Product name" placeholder="Product name" autocomplete="off" />
+        <datalist id="home-plist">{names.map((x) => <option value={x} />)}</datalist>
+      </form>
+      <div class="checkfoot"><p class="jump">Jump to: <a href="#drops">Drops</a> · <a href="#week">This week</a> · <a href="#msrp">vs MSRP</a></p><a class="browse" href="/products/">Browse all {TRACKED.length}</a></div>
+    </div>
   </div>
-  <p><a class="btn" href="/hold-or-sell/">Check a product you own</a><a class="btn alt" href="/products/">Browse all {TRACKED.length}</a></p>
 
-  <h2>Biggest 30-day gainers</h2>
-  <ProductTable rows={up30} show={['cur', 'ch30', 'ch90', 'verdict']} />
-  <h2>Biggest 30-day drops</h2>
-  <ProductTable rows={down30} show={['cur', 'ch30', 'ch90', 'verdict']} />
-  <div class="grid two">
-    <div><h2>This week: up</h2><ProductTable rows={up7} show={['cur', 'ch7']} /></div>
-    <div><h2>This week: down</h2><ProductTable rows={down7} show={['cur', 'ch7']} /></div>
+  <section aria-labelledby="h-gain">
+    <div class="head"><h2 id="h-gain">Biggest 30-day gainers</h2></div>
+    <ProductTable rows={up30} show={['cur', 'ch30', 'ch90', 'verdict']} />
+  </section>
+
+  <section id="drops" aria-labelledby="h-drop">
+    <div class="head"><h2 id="h-drop">Biggest 30-day drops</h2></div>
+    <ProductTable rows={down30} show={['cur', 'ch30', 'ch90', 'verdict']} />
+  </section>
+
+  <section id="week" aria-labelledby="h-week">
+    <div class="head"><h2 id="h-week">This week</h2><p class="jump">7-day change, top 5 each way</p></div>
+    <div class="grid two">
+      {[['Up', 'hold', 'up', up7], ['Down', 'sell', 'dn', down7]].map(([label, band, mk, list]) => (
+        <div class="sheet">
+          <span class={`band ${band}`} aria-hidden="true"></span>
+          <div class="sheet-h"><h3><span class={`mk ${mk} ${mk === 'up' ? 'up' : 'down'}`} aria-hidden="true"></span>This week: {label.toLowerCase()}</h3></div>
+          <div class="srow th" aria-hidden="true"><span>Product</span><span>Market</span><span>7 days</span></div>
+          {list.map((p) => (
+            <a class="srow" href={`/p/${p.slug}/`}><span class="nm">{p.name}</span><span class="n"><span class="vh">Market: </span>{money(p.cur)}</span><span class={`n mv ${p.ch7 > 0 ? 'up' : p.ch7 < 0 ? 'down' : ''}`}><span class={`mk ${p.ch7 >= 0 ? 'up' : 'dn'}`} aria-hidden="true"></span><span class="vh">7 days: </span>{signed(p.ch7)}</span></a>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <div class="grid two" id="msrp">
+    <section aria-labelledby="h-above">
+      <div class="head"><h2 id="h-above">Furthest above MSRP</h2></div>
+      <ProductTable rows={best} show={['cur', 'msrp', 'ratio', 'verdict']} board={false} />
+    </section>
+    <section aria-labelledby="h-below">
+      <div class="head"><h2 id="h-below">Closest to (or below) MSRP</h2></div>
+      <ProductTable rows={worst} show={['cur', 'msrp', 'ratio', 'verdict']} board={false} />
+    </section>
   </div>
-  <h2>Furthest above MSRP</h2>
-  <ProductTable rows={best} show={['cur', 'msrp', 'ratio', 'verdict']} />
-  <h2>Closest to (or below) MSRP</h2>
-  <ProductTable rows={worst} show={['cur', 'msrp', 'ratio', 'verdict']} />
   <p class="small muted">Movers only count products at $20 or more. Right now {counts.hold} tracked products lean hold and {counts.sell} lean sell under <a href="/method/">our rules</a>. MSRP is shown only where a source gives it.</p>
+
+  <section aria-labelledby="h-how">
+    <div class="head"><h2 id="h-how">How the signal works</h2><p class="jump"><a href="/method/">Full method</a></p></div>
+    <div class="sheet">
+      <span class="band" aria-hidden="true"></span>
+      <div class="sheet-h"><h3>Four published rules</h3><span>Each votes Hold, Sell, Neutral or Skipped</span></div>
+      <ol class="rules">
+        <li><b>01</b><div><strong>30-day price change</strong><p>Up 15% or more: Sell (fast run-ups often give some back). Down 15% or more: Hold (selling would lock in a recent drop). Otherwise Neutral.</p></div></li>
+        <li><b>02</b><div><strong>90-day trend</strong><p>Up 10% or more: Hold. Down 10% or more: Sell. Otherwise Neutral.</p></div></li>
+        <li><b>03</b><div><strong>Price vs MSRP</strong><p>At 2× MSRP or more while under a year old: Sell (new products can still be restocked or reprinted). At 1.15× MSRP or less: Hold (little premium to capture). Otherwise Neutral. Skipped when MSRP is unknown.</p></div></li>
+        <li><b>04</b><div><strong>Time since release</strong><p>Under 120 days: Sell (launch window, when restocks are most common). Two years or more: Hold (past the main retail window). Otherwise Neutral.</p></div></li>
+      </ol>
+      <div class="key">
+        <div><span class="badge b-hold">Leans hold</span>Hold votes beat Sell votes by 2 or more.</div>
+        <div><span class="badge b-mixed">Mixed signals</span>Anything else.</div>
+        <div><span class="badge b-sell">Leans sell</span>Sell votes beat Hold votes by 2 or more.</div>
+        <div><span class="badge b-none">Not enough data</span>No 30-day history or fewer than three scored rules.</div>
+      </div>
+    </div>
+  </section>
 </Base>
