@@ -56,3 +56,7 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 - Bing Webmaster sign-in not possible, so IndexNow: key file public/3cbf7449ec627478f016db9662366516.txt (served at https://holdorsell.pages.dev/3cbf7449ec627478f016db9662366516.txt).
 - scripts/daily.sh: after wrangler deploy, best-effort IndexNow ping of all sitemap URLs (subshell + `|| true`, 20s curl timeout); cannot fail the daily run.
 - First manual IndexNow submission (2:36 PM PT): 147 URLs from live sitemap-0.xml, HTTP 202 (accepted).
+
+## Dec 9, 2026, ~1:27 PM PT: daily run (routine)
+- \`bash scripts/daily.sh\` on clean main (= origin/main): TCGCSV snapshot 2026-12-09 (1,145 sealed products, 1,052 priced). Checks passed: 148 pages, 100 product pages, 3510 internal links.
+- Data commit 3f933d9 pushed to main. Deployed (https://c1227fc1.holdorsell.pages.dev). IndexNow ping HTTP 200. Live homepage (HTTP 200) shows data for Dec 9, 2026.
