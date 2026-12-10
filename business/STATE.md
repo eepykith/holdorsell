@@ -60,3 +60,7 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 ## Dec 9, 2026, ~1:27 PM PT: daily run (routine)
 - `bash scripts/daily.sh` on clean main (= origin/main): TCGCSV snapshot 2026-12-09 (1,145 sealed products, 1,052 priced). Checks passed: 148 pages, 100 product pages, 3510 internal links.
 - Data commit 3f933d9 pushed to main. Deployed (https://c1227fc1.holdorsell.pages.dev). IndexNow ping HTTP 200. Live homepage (HTTP 200) shows data for Dec 9, 2026.
+
+## Dec 10, 2026, 1:28 PM PT: daily run (routine)
+- bash scripts/daily.sh on clean main: Saved 1147 sealed products, 1052 priced, snapshot 2026-12-10 | Checks passed: 148 pages, 100 product pages, 3510 internal links OK, data 2026-12-10. | LIVE OK: https://holdorsell.pages.dev shows data for Dec 10, 2026
+- Live homepage (HTTP 200) shows data for Dec 10, 2026. main = origin/main.
