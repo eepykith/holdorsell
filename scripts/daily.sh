@@ -21,6 +21,12 @@ ACCOUNT_ID=e10aadbfeb32dde42f8943da15d59408
 SITE=https://holdorsell.pages.dev
 TOKEN_FILE="${CF_TOKEN_FILE:-/workspace/thetoolsweep-private/cloudflare-api.token}"
 
+# Reinstall packages if they're missing (e.g. after the box was replaced).
+if [[ ! -x node_modules/.bin/astro ]]; then
+  echo "node_modules missing; running npm ci."
+  npm ci --no-audit --no-fund >/tmp/holdorsell-npm.log 2>&1 || { tail -40 /tmp/holdorsell-npm.log; echo "NPM INSTALL FAILED: not deploying."; exit 1; }
+fi
+
 before=$(node -e "try{console.log(require('./data/meta.json').lastUpdated)}catch{console.log('')}")
 node scripts/pull.mjs
 after=$(node -e "console.log(require('./data/meta.json').lastUpdated)")
