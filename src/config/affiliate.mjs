@@ -1,10 +1,10 @@
-// ONE place for affiliate IDs. TCGplayer (Impact) is active since Dec 16, 2026. eBay Partner Network is still pending.
+// ONE place for affiliate IDs. TCGplayer (Impact) is active since Dec 16, 2026. eBay Partner Network links are live since Dec 16, 2026.
 // While enabled is false (or the ID is still the placeholder), the site uses plain, untracked links.
 // To turn one on: paste the real ID, set enabled: true, rebuild. Then update /affiliate-disclosure/ wording and business/STATE.md.
 export const AFFILIATE = {
   ebay: {
-    enabled: false,
-    campid: 'AFFILIATE_ID_PLACEHOLDER', // eBay Partner Network campaign ID (EPN dashboard > Campaigns)
+    enabled: true,
+    campid: '5339276026', // eBay Partner Network campaign ID (EPN dashboard > Campaigns)
   },
   tcgplayer: {
     enabled: true,

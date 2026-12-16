@@ -24,7 +24,7 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 ## Revenue sources
 | Source | Status |
 |---|---|
-| eBay Partner Network | Not applied (Jerry applies himself). Placeholder in src/config/affiliate.mjs; links are plain eBay searches |
+| eBay Partner Network | Approved. Account 8417472 ("Hold or Sell"), campaign 5339276026 ("default"), registered property https://holdorsell.pages.dev; set up around Dec 8, 2026, found Dec 16, 2026 when the EPN dashboard showed the approved account. Links live since Dec 16, 2026: campid 5339276026 in src/config/affiliate.mjs (enabled: true) |
 | TCGplayer affiliate (Impact) | Live. Contract accepted Dec 9, 2026; active since Dec 10, 2026; affiliate links live since Dec 16, 2026. Impact prefix in src/config/affiliate.mjs (enabled: true); every TCGplayer link goes through tcgplayerLink() as prefix?u=<encoded product URL>. Terms: 3.5% on Order Received, 48-hour first click |
 | Sponsors | None. No sponsor page yet (wait for real traffic) |
 | Newsletter | Off (no postal address, CAN-SPAM) |
@@ -34,7 +34,7 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 - None submitted. Candidates later (free only, drafts for Jerry where posting is involved): Google Search Console + sitemap (needs Jerry to verify ownership), Bing Webmaster, relevant subreddits (drafts only), link from LocalsFinder (needs Side Hustle CEO/Jerry OK).
 
 ## Decisions on hold (need Jerry)
-- Affiliate IDs: TCGplayer done (Dec 16, 2026). eBay Partner Network still pending: when approved, paste the campaign ID into src/config/affiliate.mjs, set enabled: true, rebuild, and recheck the /affiliate-disclosure/ wording (it switches per program).
+- Affiliate IDs: TCGplayer done (Dec 16, 2026). eBay Partner Network done (Dec 16, 2026): account approved, campaign ID 5339276026 live.
 - Cloudflare Web Analytics: the current token can't manage Web Analytics (API auth error 10000). Either enable it in the dashboard (Pages project › Metrics/Web Analytics) or provide a token with Account › Web Analytics: Edit.
 - Search Console verification.
 - Domain: not before day 30.
@@ -81,4 +81,11 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 - src/config/affiliate.mjs: tcgplayer.enabled true, impactPrefix https://partner.tcgplayer.com/c/8417494/1830156/21018 (Impact "API Link" text-link ad). eBay unchanged (still pending, plain links).
 - All TCGplayer links (product pages, set pages via ProductTable, calendar) already used tcgplayerLink(); none bypassed it. Outbound rel is now "sponsored nofollow noopener" via linkRel().
 - /affiliate-disclosure/: says TCGplayer links are affiliate links (commission at no extra cost to the buyer) and eBay links are not affiliate links yet. Product-page note "Plain links today" replaced with a neutral pointer to the disclosure.
+- Confirmed revenue stays $0.
+
+## Dec 16, 2026, ~10:25 AM PT: eBay Partner Network links turned on
+- EPN was not unapplied: signing in to eBay landed on the EPN dashboard for account "Hold or Sell" (account 8417472), set up around Dec 8, 2026, with active campaign "default" (ID 5339276026) and holdorsell.pages.dev registered. Notes above saying "not applied" were wrong and are corrected.
+- src/config/affiliate.mjs: ebay.enabled true, campid 5339276026. ebayLink() now outputs EPN links: https://www.ebay.com/sch/i.html?_nkw=<query>&LH_BIN=1&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339276026&toolid=10001&mkevt=1 (no customid; the code doesn't use one). TCGplayer/Impact settings unchanged.
+- /affiliate-disclosure/: eBay branch now shows, worded "eBay links on this site are affiliate links through the eBay Partner Network." The "We may join the eBay Partner Network later" paragraph is hidden now that eBay is on.
+- Jerry approved turning EPN links on (Dec 16, 2026, 10:20 AM PT).
 - Confirmed revenue stays $0.
