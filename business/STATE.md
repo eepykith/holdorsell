@@ -25,7 +25,7 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 | Source | Status |
 |---|---|
 | eBay Partner Network | Not applied (Jerry applies himself). Placeholder in src/config/affiliate.mjs; links are plain eBay searches |
-| TCGplayer affiliate (Impact) | Not applied (Jerry applies himself). Placeholder in src/config/affiliate.mjs; links are plain product URLs |
+| TCGplayer affiliate (Impact) | Live. Contract accepted Dec 9, 2026; active since Dec 10, 2026; affiliate links live since Dec 16, 2026. Impact prefix in src/config/affiliate.mjs (enabled: true); every TCGplayer link goes through tcgplayerLink() as prefix?u=<encoded product URL>. Terms: 3.5% on Order Received, 48-hour first click |
 | Sponsors | None. No sponsor page yet (wait for real traffic) |
 | Newsletter | Off (no postal address, CAN-SPAM) |
 | Confirmed revenue | $0 (see business/revenue.md) |
@@ -34,7 +34,7 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 - None submitted. Candidates later (free only, drafts for Jerry where posting is involved): Google Search Console + sitemap (needs Jerry to verify ownership), Bing Webmaster, relevant subreddits (drafts only), link from LocalsFinder (needs Side Hustle CEO/Jerry OK).
 
 ## Decisions on hold (need Jerry)
-- Affiliate IDs: when approved, paste into src/config/affiliate.mjs, set enabled: true, rebuild. The disclosure page switches wording automatically.
+- Affiliate IDs: TCGplayer done (Dec 16, 2026). eBay Partner Network still pending: when approved, paste the campaign ID into src/config/affiliate.mjs, set enabled: true, rebuild, and recheck the /affiliate-disclosure/ wording (it switches per program).
 - Cloudflare Web Analytics: the current token can't manage Web Analytics (API auth error 10000). Either enable it in the dashboard (Pages project › Metrics/Web Analytics) or provide a token with Account › Web Analytics: Edit.
 - Search Console verification.
 - Domain: not before day 30.
@@ -76,3 +76,9 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 ## Dec 15, 2026, 1:25 PM PT: daily run (routine)
 - bash scripts/daily.sh on clean main: Saved 1145 sealed products, 1050 priced, snapshot 2026-12-15 | Checks passed: 148 pages, 100 product pages, 3510 internal links OK, data 2026-12-15. | LIVE OK: https://holdorsell.pages.dev shows data for Dec 15, 2026
 - Live homepage (HTTP 200) shows data for Dec 15, 2026. main = origin/main.
+
+## Dec 16, 2026, ~9 AM PT: TCGplayer affiliate links turned on
+- src/config/affiliate.mjs: tcgplayer.enabled true, impactPrefix https://partner.tcgplayer.com/c/8417494/1830156/21018 (Impact "API Link" text-link ad). eBay unchanged (still pending, plain links).
+- All TCGplayer links (product pages, set pages via ProductTable, calendar) already used tcgplayerLink(); none bypassed it. Outbound rel is now "sponsored nofollow noopener" via linkRel().
+- /affiliate-disclosure/: says TCGplayer links are affiliate links (commission at no extra cost to the buyer) and eBay links are not affiliate links yet. Product-page note "Plain links today" replaced with a neutral pointer to the disclosure.
+- Confirmed revenue stays $0.

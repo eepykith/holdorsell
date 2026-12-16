@@ -13,4 +13,4 @@ None.
 
 ## Program status
 - eBay Partner Network: not applied (Jerry).
-- TCGplayer affiliate (Impact): not applied (Jerry).
+- TCGplayer affiliate (Impact): active. Contract accepted Dec 9, 2026, active since Dec 10, 2026, links live Dec 16, 2026. Terms: 3.5% on Order Received, 48-hour first click. No confirmed earnings yet.
