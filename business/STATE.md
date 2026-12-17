@@ -89,3 +89,7 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 - /affiliate-disclosure/: eBay branch now shows, worded "eBay links on this site are affiliate links through the eBay Partner Network." The "We may join the eBay Partner Network later" paragraph is hidden now that eBay is on.
 - Jerry approved turning EPN links on (Dec 16, 2026, 10:20 AM PT).
 - Confirmed revenue stays $0.
+
+## Dec 17, 2026, 1:32 PM PT: daily run (routine)
+- bash scripts/daily.sh on clean main: Saved 1147 sealed products, 1048 priced, snapshot 2026-12-17 | Checks passed: 148 pages, 100 product pages, 3518 internal links OK, data 2026-12-17. | LIVE OK: https://holdorsell.pages.dev shows data for Dec 17, 2026
+- Live homepage (HTTP 200) shows data for Dec 17, 2026. main = origin/main.
