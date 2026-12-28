@@ -133,3 +133,8 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 ## Dec 27, 2026, 1:24 PM PT: daily run (routine)
 - bash scripts/daily.sh on clean main: Saved 1152 sealed products, 1033 priced, snapshot 2026-12-27 | Checks passed: 148 pages, 100 product pages, 3514 internal links OK, data 2026-12-27. | LIVE OK: https://holdorsell.pages.dev shows data for Dec 27, 2026
 - Live homepage (HTTP 200) shows data for Dec 27, 2026. main = origin/main.
+
+## Dec 28, 2026, 3:40 PM PT: daily run (manual rerun on Jerry's ask)
+- 1:24 PM routine run stopped because main was 1 commit ahead (16d5ce3, weekly recap's revenue.md as-of date). Pushed with today's run.
+- bash scripts/daily.sh on main: Saved 1152 sealed products, 1037 priced, snapshot 2026-12-28 | Checks passed: 148 pages, 100 product pages, 3514 internal links OK, data 2026-12-28. | LIVE OK: https://holdorsell.pages.dev shows data for Dec 28, 2026
+- main = origin/main.
