@@ -16,10 +16,10 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 - MSRP: data/msrp.json. 86 products have a sourced MSRP (71 of the 100 tracked). Sources: DexCompare MSRP guide, PHD Games distributor listing, The Lab TCG, PokeRestock + PokéBeach for the 30th Celebration UPCs ($179.99). Everything else is blank (never estimated).
 - Signal rules (src/lib/data.mjs, published on /method/): 30-day change ±15%, 90-day trend ±10%, price vs MSRP (≥2× and <1 yr = sell, ≤1.15× = hold), age (<120 days = sell, ≥2 yrs = hold). Margin of 2 = leans hold/sell. Dec 6 result: 84 mixed, 10 lean sell, 1 lean hold, 5 not enough data.
 
-## Daily loop
+## Price update loop
 - `bash scripts/daily.sh`: pull TCGCSV (skips if last-updated.txt unchanged) → astro build → scripts/check.mjs → commit data + push → wrangler pages deploy → verify live homepage shows the data date. Deploys only if checks pass. Logs: business/logs/daily-YYYY-MM-DD.log (gitignored).
-- TCGCSV updates ~20:00 UTC (12 PM PT). A daily run after ~1 PM PT picks up the new day.
-- Routine: NOT created yet (parent sets it up). Suggested: daily ~1:30 PM PT run of daily.sh, Monday 9:00 AM PT recap.
+- TCGCSV updates ~20:00 UTC (12 PM PT). The Monday and Thursday runs around 1:30 PM PT pick up the latest data.
+- Routine: holdorsell-price-update runs `bash scripts/daily.sh` twice a week, Mondays and Thursdays around 1:30 PM PT (approved by Jerry on Dec 30, 2026). Data being a few days old between runs is expected; each fresh pull resets it.
 
 ## Revenue sources
 | Source | Status |
@@ -142,3 +142,7 @@ Last updated: Sun Dec 6, 2026, ~11:55 PM PT (built and launched by Grok Bot afte
 ## Dec 29, 2026, 1:26 PM PT: daily run (routine)
 - bash scripts/daily.sh on clean main: Saved 1152 sealed products, 1035 priced, snapshot 2026-12-29 | Checks passed: 148 pages, 100 product pages, 3512 internal links OK, data 2026-12-29. | LIVE OK: https://holdorsell.pages.dev shows data for Dec 29, 2026
 - Live homepage (HTTP 200) shows data for Dec 29, 2026. main = origin/main.
+
+## Dec 31, 2026, 1:37 PM PT: twice-weekly price update (routine)
+- bash scripts/daily.sh on clean main: Saved 1154 sealed products, 1036 priced, snapshot 2026-12-31 | Checks passed: 148 pages, 100 product pages, 3512 internal links OK, data 2026-12-31. | ✨ Deployment complete! Take a peek over at https://a124d422.holdorsell.pages.dev | IndexNow ping: HTTP 200 | LIVE OK: https://holdorsell.pages.dev shows data for Dec 31, 2026
+- Live homepage (HTTP 200) shows data for Dec 31, 2026.
